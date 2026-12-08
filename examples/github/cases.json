@@ -1,0 +1,32 @@
+[
+  {
+    "repository": "Yann-Erwann/P5-developpez-application-complete",
+    "number": 33,
+    "expected": {
+      "number": 33,
+      "title": "Separate application responsibilities and publish the Java reference",
+      "state": "closed",
+      "draft": false
+    }
+  },
+  {
+    "repository": "Yann-Erwann/P5-developpez-application-complete",
+    "number": 34,
+    "expected": {
+      "number": 34,
+      "title": "test(project): migrate verification to Jest, Cypress and k6 browser",
+      "state": "closed",
+      "draft": false
+    }
+  },
+  {
+    "repository": "Yann-Erwann/P5-developpez-application-complete",
+    "number": 35,
+    "expected": {
+      "number": 35,
+      "title": "chore(project): improve form accessibility, HTTP headers and load reporting",
+      "state": "closed",
+      "draft": false
+    }
+  }
+]

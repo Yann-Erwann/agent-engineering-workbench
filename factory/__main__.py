@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 
 from .evaluation import evaluate
+from .github_evaluation import evaluate_github
 from .incidents import log_papercut, propose_regression
 from .workshop import build_skill
 
@@ -30,6 +31,16 @@ def _log_papercut(args: argparse.Namespace) -> int:
 def _propose_regression(args: argparse.Namespace) -> int:
     print(propose_regression(args.incident, args.workspace / "candidates"))
     return 0
+
+
+def _evaluate_github(args: argparse.Namespace) -> int:
+    prices = tuple(args.prices) if args.prices is not None else None
+    report = evaluate_github(
+        args.cases, args.skill, args.repeats, args.model, prices, args.codex_inputs
+    )
+    print(json.dumps(report, ensure_ascii=False, indent=2))
+    summary = report["summary"]
+    return int(summary["both_correct"] != summary["pair_count"])
 
 
 def main() -> int:
@@ -58,10 +69,22 @@ def main() -> int:
     regression.add_argument("--workspace", type=Path, default=Path(".workbench"))
     regression.set_defaults(run=_propose_regression)
 
+    github = commands.add_parser("evaluate-github", help="Comparer deux lectures de PR publiques")
+    github.add_argument("--cases", type=Path, default=Path("examples/github/cases.json"))
+    github.add_argument("--skill", type=Path, required=True)
+    github.add_argument("--repeats", type=int, default=3)
+    github.add_argument("--model", help="Modèle OpenAI à mesurer dans les deux modes")
+    github.add_argument("--codex-inputs", type=Path, help="Exporter les deux entrées pour Codex")
+    github.add_argument(
+        "--prices", nargs=3, type=float, metavar=("INPUT", "CACHED", "OUTPUT"),
+        help="Tarifs en USD par million de tokens",
+    )
+    github.set_defaults(run=_evaluate_github)
+
     args = parser.parse_args()
     try:
         return args.run(args)
-    except (OSError, ValueError) as error:
+    except (OSError, RuntimeError, ValueError) as error:
         parser.error(str(error))
 
 
