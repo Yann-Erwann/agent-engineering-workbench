@@ -1,0 +1,14 @@
+# Agent Engineering Workbench
+
+Prototype local pour faire évoluer un skill à partir de mesures et d’incidents. Le premier scénario interroge un jeu de commandes fictives. Il compare deux façons de récupérer les mêmes résultats, avec vérification par rapport aux réponses attendues.
+
+## Plan du prototype
+
+1. **Construire le skill.** Écrire la spécification dans `spec.md` et en générer un `SKILL.md` qui fixe l’objectif, les actions permises et la stratégie de requête.
+2. **Exécuter et mesurer.** Rejouer les mêmes cas en mode standard et avec le skill. Comparer les résultats attendus, les appels d’outil, les lignes renvoyées et les octets JSON transmis.
+3. **Évaluer.** Signaler une sortie incorrecte par un code de retour en échec. Conserver un rapport JSON détaillé pour repérer les écarts et vérifier les gains de volume à exactitude égale.
+4. **Améliorer.** Enregistrer un incident avec son cas reproductible, produire une proposition de régression hors du corpus de référence, puis la rejouer. Après revue humaine, intégrer la proposition au corpus via Git.
+
+La première version utilise Python et un outil de données simulé. Le volume JSON est une mesure locale. Un second jalon pourra intégrer un vrai outil et mesurer les tokens, la latence et le coût par scénario.
+
+Les conventions de travail sont dans [CONTRIBUTING.md](CONTRIBUTING.md).
