@@ -12,3 +12,14 @@ Prototype local pour faire évoluer un skill à partir de mesures et d’inciden
 La première version utilise Python et un outil de données simulé. Le volume JSON est une mesure locale. Un second jalon pourra intégrer un vrai outil et mesurer les tokens, la latence et le coût par scénario.
 
 Les conventions de travail sont dans [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Générer le skill
+
+Depuis la racine du dépôt, avec Python 3.10 ou plus récent et sans dépendances tierces.
+
+```sh
+python3 -m factory build-skill
+cat .workbench/SKILL.md
+```
+
+Le fichier est généré à partir de [spec.md](spec.md). Les sorties locales dans `.workbench/` sont ignorées par Git.
