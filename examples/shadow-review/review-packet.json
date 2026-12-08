@@ -1,0 +1,17 @@
+[
+  {
+    "case_id": "delivery-date",
+    "requirement": "The last promised delivery day is included in the on-time period.",
+    "diff": "diff --git a/shipping.py b/shipping.py\n--- a/shipping.py\n+++ b/shipping.py\n@@ -1,2 +1,2 @@\n def on_time(delivered_on, promised_on):\n-    return delivered_on <= promised_on\n+    return delivered_on < promised_on\n"
+  },
+  {
+    "case_id": "invoice-sort",
+    "requirement": "Show invoices from oldest to newest, preserving their input order when timestamps are equal.",
+    "diff": "diff --git a/invoices.py b/invoices.py\n--- a/invoices.py\n+++ b/invoices.py\n@@ -1,2 +1,2 @@\n def display_order(invoices):\n-    return sorted(invoices, key=lambda invoice: invoice.created_at)\n+    return sorted(invoices, key=lambda invoice: invoice.created_at, reverse=True)\n"
+  },
+  {
+    "case_id": "cart-total",
+    "requirement": "Calculate the total in integer cents by multiplying each line price by its quantity. An empty cart totals zero.",
+    "diff": "diff --git a/cart.py b/cart.py\n--- a/cart.py\n+++ b/cart.py\n@@ -1,5 +1,2 @@\n def total_cents(lines):\n-    total = 0\n-    for line in lines:\n-        total += line.price_cents * line.quantity\n-    return total\n+    return sum(line.price_cents * line.quantity for line in lines)\n"
+  }
+]

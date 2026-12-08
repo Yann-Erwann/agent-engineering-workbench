@@ -73,3 +73,18 @@ La taille des fichiers exportés mesure le volume des données fournies aux sous
 ### Mesurer un modèle via l’API OpenAI
 
 Ajouter `--model "$WORKBENCH_MODEL"` à la commande avec un modèle compatible avec les sorties structurées, une clé `OPENAI_API_KEY` et un accès réseau à `api.openai.com`. Le modèle reçoit la même consigne et le même schéma de sortie dans les deux modes. Le rapport enregistre les tokens d’entrée, de cache et de sortie remontés par l’API ainsi que la durée de l’appel au modèle. Pour calculer le coût estimé, fournir `--prices INPUT CACHED OUTPUT` avec les trois tarifs réels en dollars par million de tokens. Ces mesures concernent les appels à l’API OpenAI.
+
+## Rejouer une revue silencieuse dans Codex
+
+Le [paquet de revue](examples/shadow-review/review-packet.json) contient trois petits diffs synthétiques, chacun accompagné de son exigence fonctionnelle. Confier le paquet à deux sous-agents Codex neufs avec le même modèle et la même consigne. Le premier lit uniquement le paquet. Le second lit aussi les [consignes du skill](examples/shadow-review/skill.md). Conserver le fichier de référence hors du contexte des deux sous-agents et ne publier aucun commentaire sur les PR examinées.
+
+Demander un tableau JSON contenant un objet par cas. Chaque objet associe le `case_id` à un tableau `findings`. Chaque constat indique le chemin relatif du nouveau fichier (`path`), la ligne (`line`), la catégorie (`category`, ici `correctness`) et, si utile, un résumé (`summary`). Renvoyer un tableau vide pour un cas sans constat.
+
+```sh
+python3 -m factory shadow-review --findings .workbench/review-baseline.json
+python3 -m factory shadow-review --findings .workbench/review-skill.json
+```
+
+Le rapport rapproche les constats par cas, chemin, ligne et catégorie. Il distingue les constats concordants, les constats sans correspondance et les défauts de référence manqués. Les constats sans correspondance restent à examiner, puisqu’une référence peut être incomplète. La précision est calculée sur les constats émis et le rappel sur les défauts de référence. Une mesure sans dénominateur est indiquée par `null`.
+
+Pour tester sur des PR réelles, conserver le diff exact vu par l’agent et établir la référence à partir des revues humaines et des corrections confirmées. La commande accepte cette référence via `--reference`.
