@@ -1,0 +1,11 @@
+{
+  "id": "null-vs-missing",
+  "rows": [
+    {"order_id": "C-108", "status": "paid", "tracking_id": null},
+    {"order_id": "C-109", "status": "paid"},
+    {"order_id": "C-110", "status": "paid", "tracking_id": "TR-982"}
+  ],
+  "where": {"tracking_id": null},
+  "fields": ["order_id"],
+  "expected": [{"order_id": "C-108"}]
+}

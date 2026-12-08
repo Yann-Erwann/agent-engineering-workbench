@@ -33,3 +33,19 @@ python3 -m factory evaluate --skill .workbench/SKILL.md > .workbench/report.json
 Le corpus dans [examples/cases](examples/cases) contient les données, le filtre (`where`), la liste des champs (`fields`) et la réponse de référence (`expected`). La commande sans `--skill` exécute uniquement le mode standard.
 
 Le rapport compare le nombre de cas corrects, le nombre d’appels, les lignes transmises et la taille des réponses en JSON compact UTF-8. Le mode standard récupère toutes les lignes avant d’appliquer la requête. Le mode skill applique la même requête sur l’outil simulé et transmet la réponse projetée. Un résultat incorrect dans l’un des modes produit un rapport et un code de sortie `1`. Une entrée invalide produit un code de sortie `2`.
+
+## Préparer une régression depuis un incident
+
+L’exemple simule un incident où un filtre sur `null` a aussi renvoyé une commande dont le champ était absent.
+
+```sh
+incident=$(python3 -m factory log-papercut \
+  --case examples/incidents/null-vs-missing.json \
+  --summary 'Le filtre a renvoyé C-109 alors que tracking_id est absent.' \
+  --suggestion 'Vérifier la présence de tracking_id avant de comparer sa valeur.')
+candidate=$(python3 -m factory propose-regression --incident "$incident")
+cat "$candidate"
+python3 -m factory evaluate --cases "$(dirname "$candidate")" --skill .workbench/SKILL.md
+```
+
+Le signalement conserve le cas tel qu’il était à l’enregistrement. La proposition est écrite dans `.workbench/candidates/`. Vérifier le résultat attendu, puis ajouter le JSON à `examples/cases/` dans une branche dédiée si la revue l’approuve. Le corpus de référence est évalué indépendamment du dossier de propositions.
