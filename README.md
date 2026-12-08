@@ -88,3 +88,5 @@ python3 -m factory shadow-review --findings .workbench/review-skill.json
 Le rapport rapproche les constats par cas, chemin, ligne et catégorie. Il distingue les constats concordants, les constats sans correspondance et les défauts de référence manqués. Les constats sans correspondance restent à examiner, puisqu’une référence peut être incomplète. La précision est calculée sur les constats émis et le rappel sur les défauts de référence. Une mesure sans dénominateur est indiquée par `null`.
 
 Pour tester sur des PR réelles, conserver le diff exact vu par l’agent et établir la référence à partir des revues humaines et des corrections confirmées. La commande accepte cette référence via `--reference`.
+
+Le [lot historique du P5](examples/shadow-review/p5/README.md) fournit aussi deux diffs ayant introduit des défauts corrigés par la suite et un cas témoin. Les revues se rejouent avec la même commande.

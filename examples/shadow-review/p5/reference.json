@@ -1,0 +1,28 @@
+[
+  {
+    "case_id": "p5-feed-control",
+    "findings": [
+      {
+        "path": "front/src/app/pages/feed/feed.component.html",
+        "line": 6,
+        "category": "correctness",
+        "summary": "Le nom accessible omet « Trier par date » dans les deux sens."
+      }
+    ]
+  },
+  {
+    "case_id": "p5-generated-key",
+    "findings": [
+      {
+        "path": "back/src/main/java/com/openclassrooms/mddapi/identity/internal/AccountRepository.java",
+        "line": 35,
+        "category": "correctness",
+        "summary": "Une clé JDBC absente déclenche une NullPointerException à la place d’une erreur de lecture explicite."
+      }
+    ]
+  },
+  {
+    "case_id": "p5-multiline-test",
+    "findings": []
+  }
+]
