@@ -1,0 +1,10 @@
+{
+  "id": "no-match",
+  "rows": [
+    {"order_id": "C-103", "status": "pending", "amount_cents": 980},
+    {"order_id": "C-104", "status": "refunded", "amount_cents": 1270}
+  ],
+  "where": {"status": "cancelled"},
+  "fields": ["order_id"],
+  "expected": []
+}
