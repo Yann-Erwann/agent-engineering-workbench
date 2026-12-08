@@ -1,0 +1,14 @@
+{
+  "id": "missing-field",
+  "rows": [
+    {"order_id": "C-105", "status": "paid", "channel": "web"},
+    {"order_id": "C-106", "status": "paid", "channel": "web", "tracking_id": "TR-980"},
+    {"order_id": "C-107", "status": "paid", "channel": "shop", "tracking_id": "TR-981"}
+  ],
+  "where": {"status": "paid", "channel": "web"},
+  "fields": ["order_id", "tracking_id"],
+  "expected": [
+    {"order_id": "C-105"},
+    {"order_id": "C-106", "tracking_id": "TR-980"}
+  ]
+}

@@ -23,3 +23,13 @@ cat .workbench/SKILL.md
 ```
 
 Le fichier est généré à partir de [spec.md](spec.md). Les sorties locales dans `.workbench/` sont ignorées par Git.
+
+## Comparer les deux modes
+
+```sh
+python3 -m factory evaluate --skill .workbench/SKILL.md > .workbench/report.json
+```
+
+Le corpus dans [examples/cases](examples/cases) contient les données, le filtre (`where`), la liste des champs (`fields`) et la réponse de référence (`expected`). La commande sans `--skill` exécute uniquement le mode standard.
+
+Le rapport compare le nombre de cas corrects, le nombre d’appels, les lignes transmises et la taille des réponses en JSON compact UTF-8. Le mode standard récupère toutes les lignes avant d’appliquer la requête. Le mode skill applique la même requête sur l’outil simulé et transmet la réponse projetée. Un résultat incorrect dans l’un des modes produit un rapport et un code de sortie `1`. Une entrée invalide produit un code de sortie `2`.

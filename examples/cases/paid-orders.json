@@ -1,0 +1,14 @@
+{
+  "id": "paid-orders",
+  "rows": [
+    {"order_id": "C-100", "status": "paid", "amount_cents": 4290, "shipping_note": "Déposer à l’accueil du bâtiment."},
+    {"order_id": "C-101", "status": "pending", "amount_cents": 3150, "shipping_note": "Expédition après validation du paiement."},
+    {"order_id": "C-102", "status": "paid", "amount_cents": 8780, "shipping_note": "Prévenir avant le passage du livreur."}
+  ],
+  "where": {"status": "paid"},
+  "fields": ["order_id", "amount_cents"],
+  "expected": [
+    {"order_id": "C-100", "amount_cents": 4290},
+    {"order_id": "C-102", "amount_cents": 8780}
+  ]
+}
