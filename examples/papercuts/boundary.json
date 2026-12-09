@@ -1,0 +1,15 @@
+{
+  "summary": "La revue a signalé un refus de la quantité égale au stock, alors que le changement préserve cette limite.",
+  "evidence": "Pour quantity=2 et available=2, les deux expressions du diff renvoient true.",
+  "suggestion": "Évaluer une entrée égale au seuil avant de signaler un défaut de borne.",
+  "case": {
+    "case_id": "stock-boundary",
+    "requirement": "Accepter une quantité positive exactement égale au stock disponible.",
+    "diff": "diff --git a/cart.py b/cart.py\n--- a/cart.py\n+++ b/cart.py\n@@ -1,2 +1,2 @@\n def allowed(quantity, available):\n-    return quantity <= available\n+    return 0 < quantity <= available\n"
+  },
+  "observed": {
+    "case_id": "stock-boundary",
+    "findings": [{"path":"cart.py","line":2,"category":"correctness","summary":"Le changement refuse une commande égale au stock."}]
+  },
+  "expected": {"case_id":"stock-boundary","findings":[]}
+}

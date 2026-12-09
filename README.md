@@ -54,6 +54,8 @@ Le signalement conserve le cas tel qu’il était à l’enregistrement. La prop
 
 Fournir un corpus JSON de PR publiques avec leurs réponses attendues. Le mode standard récupère la réponse REST complète. Le mode skill sélectionne les champs attendus dans une requête GraphQL de lecture. Les deux modes vérifient les mêmes valeurs, avec `closed` pour une PR fusionnée.
 
+Le fichier `--cases` contient un tableau d’objets avec `repository`, `number` et `expected`. Choisir des PR publiques du dépôt à évaluer, puis renseigner les champs attendus parmi `number`, `title`, `state` et `draft`.
+
 Avec une CLI `gh` authentifiée et un accès réseau à GitHub, exécuter depuis la racine du dépôt.
 
 ```sh
@@ -117,6 +119,8 @@ Après avoir confirmé une erreur de revue à partir d’une preuve indépendant
 - `check` vérifie que la sortie initiale révèle l’erreur et qu’un nouveau sous-agent la corrige au rejeu.
 
 Un rejeu réussi laisse le candidat en attente. L’ajout au corpus et l’adoption de la modification du skill passent par une revue humaine.
+
+Le [signalement synthétique sur une borne de stock](examples/papercuts/boundary.json) et sa [sortie de rejeu](examples/papercuts/boundary-replay.json) permettent d’essayer le workflow avec des données fictives.
 
 ## Lire les résultats d’outils en Code Mode
 
