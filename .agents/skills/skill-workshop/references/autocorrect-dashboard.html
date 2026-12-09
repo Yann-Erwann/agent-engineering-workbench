@@ -1,0 +1,547 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Autocorrection · Agent Workbench</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --background: light-dark(#f4f6fb, #141720);
+      --surface: light-dark(#fff, #1d222f);
+      --text: light-dark(#192338, #f0f3f9);
+      --quiet: light-dark(#53617a, #b0bcd0);
+      --line: light-dark(#dce2ed, #383f52);
+      --accent: light-dark(#4a37b2, #c6baff);
+      --accent-bg: light-dark(#efecfd, #342c53);
+      --good: light-dark(#176346, #99e4c4);
+      --good-bg: light-dark(#e4f4eb, #19382f);
+      --bad: light-dark(#98263f, #ffabbb);
+      --bad-bg: light-dark(#fbe9ed, #442834);
+      --warn: light-dark(#754902, #ffd48b);
+      --warn-bg: light-dark(#fff1d7, #3e3020);
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; background: var(--background); color: var(--text); font: 15px/1.5 system-ui, sans-serif; }
+    h1, h2, h3, p { margin: 0; }
+    h1 { font-size: clamp(29px, 5vw, 46px); line-height: 1.12; letter-spacing: -.038em; }
+    h2 { font-size: 19px; line-height: 1.3; letter-spacing: -.018em; }
+    h3 { font-size: 15px; }
+    a { color: var(--accent); }
+    button, select, input { font: inherit; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    header { background: var(--surface); border-bottom: 1px solid var(--line); }
+    header > div, main { width: min(1120px, 100%); margin: auto; padding: 22px clamp(14px, 4vw, 38px); }
+    main { padding-block: 20px 46px; }
+    header > div, .stack { display: grid; gap: 12px; }
+    .brand { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 640; }
+    .brand-mark { color: var(--accent); font-size: 18px; }
+    .quiet { color: var(--quiet); font-size: 13px; }
+    .spread { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 9px; }
+    .panel, .stat {
+      padding: clamp(12px, 2vw, 17px);
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      min-width: 0;
+    }
+    .upload { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
+    .upload label { display: grid; gap: 5px; font-weight: 600; min-width: 0; }
+    input[type=file] { max-width: 100%; color: var(--quiet); font-size: 13px; }
+    input[type=file]::file-selector-button {
+      padding: 6px 9px;
+      margin-inline-end: 8px;
+      color: var(--accent);
+      font: inherit;
+      font-weight: 650;
+      background: var(--accent-bg);
+      border: 1px solid transparent;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    #import-error { color: var(--bad); }
+    .badge {
+      display: inline-flex;
+      max-width: 100%;
+      padding: 3px 8px;
+      border-radius: 7px;
+      color: var(--accent);
+      background: var(--accent-bg);
+      font-size: 12px;
+      font-weight: 650;
+      overflow-wrap: anywhere;
+    }
+    .badge[data-tone=good] { color: var(--good); background: var(--good-bg); }
+    .badge[data-tone=bad] { color: var(--bad); background: var(--bad-bg); }
+    .badge[data-tone=warn] { color: var(--warn); background: var(--warn-bg); }
+    .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+    .stat { display: grid; align-content: start; gap: 5px; }
+    .stat strong { font-size: clamp(20px, 3vw, 29px); line-height: 1.1; font-variant-numeric: tabular-nums; }
+    .stat strong[data-tone=good] { color: var(--good); }
+    .stat strong[data-tone=bad] { color: var(--bad); }
+    .grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 12px; }
+    .filters { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .filters label { display: grid; gap: 4px; color: var(--quiet); font-size: 13px; min-width: 0; }
+    select { color: var(--text); background: var(--surface); border: 1px solid var(--line); border-radius: 7px; padding: 7px 8px; max-width: 100%; }
+    .table-wrap { min-width: 0; overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 13px;
+      font-variant-numeric: tabular-nums;
+    }
+    th, td { padding: 7px 8px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+    th { color: var(--quiet); font-weight: 600; }
+    tbody tr:last-child td { border-bottom: 0; }
+    td button {
+      appearance: none;
+      max-width: 100%;
+      padding: 0;
+      background: transparent;
+      color: var(--accent);
+      border: 0;
+      font-weight: 650;
+      text-align: start;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      overflow-wrap: anywhere;
+      cursor: pointer;
+    }
+    tr[data-selected=true] { background: var(--accent-bg); }
+    .evidence { border-left: 3px solid var(--accent); padding-inline-start: 10px; overflow-wrap: anywhere; }
+    .rules, .events { list-style: none; padding: 0; margin: 0; overflow-wrap: anywhere; }
+    .rules li, .events li { display: grid; align-content: start; gap: 3px; padding-block: 8px; border-top: 1px solid var(--line); }
+    .events time { color: var(--quiet); font-size: 12px; }
+    code { overflow-wrap: anywhere; }
+    .patch summary { color: var(--accent); cursor: pointer; }
+    .patch pre {
+      margin: 8px 0 0;
+      padding: 8px;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      background: var(--background);
+      border-radius: 6px;
+    }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+    @media (max-width: 680px) {
+      .grid { grid-template-columns: minmax(0, 1fr); }
+      .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (pointer: coarse) {
+      select, input[type=file], td button { min-height: 44px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <p class="brand"><span class="brand-mark" aria-hidden="true">◈</span> Agent Workbench</p>
+      <h1>Autocorrection des skills</h1>
+      <p class="quiet">Shadow Review · Comparaison par PR et décision automatique de promotion</p>
+    </div>
+  </header>
+  <main class="stack">
+    <section class="panel stack" aria-label="Importer un rapport">
+      <div class="upload">
+        <label for="report-file">Rapport d’autocorrection
+          <input id="report-file" type="file" accept=".json,application/json">
+        </label>
+        <p class="quiet">Le rapport reste dans ce navigateur.</p>
+      </div>
+      <p id="import-error" role="alert" hidden></p>
+    </section>
+
+    <div id="report" class="stack" hidden>
+      <section class="panel stack" aria-label="Décision de la campagne">
+        <div class="spread">
+          <h2 id="campaign"></h2>
+          <span id="status" class="badge"></span>
+        </div>
+        <p id="versions" class="quiet"></p>
+        <details id="correction" class="patch" hidden>
+          <summary>Modification proposée</summary>
+          <pre><code id="correction-diff"></code></pre>
+        </details>
+      </section>
+
+      <section class="stack" aria-labelledby="compare-title">
+        <div class="spread">
+          <div class="stack">
+            <h2 id="compare-title">Résultats appariés</h2>
+            <p id="scope" class="quiet" aria-live="polite"></p>
+          </div>
+          <div class="filters">
+            <label id="repo-filter" for="repo">Dépôt<select id="repo"></select></label>
+            <label id="split-filter" for="split">Corpus<select id="split"></select></label>
+          </div>
+        </div>
+        <div id="stats" class="stats" aria-live="polite"></div>
+        <p class="quiet">Les compteurs portent sur les verdicts de chaque replay. Un verdict indéterminé sur un défaut connu compte aussi comme un défaut manqué.</p>
+        <div class="panel table-wrap">
+          <table>
+            <caption class="sr-only">Résultats avant et après correction, par PR</caption>
+            <thead>
+              <tr><th scope="col">PR ou cas local</th><th scope="col">Corpus</th><th scope="col">Fausses alertes</th><th scope="col">Défauts détectés</th><th scope="col">Défauts manqués</th><th scope="col">Indéterminées</th></tr>
+            </thead>
+            <tbody id="cases"></tbody>
+          </table>
+        </div>
+        <section id="case-detail" class="panel stack" aria-labelledby="case-title" hidden>
+          <div class="spread"><h2 id="case-title"></h2><p id="case-sha" class="quiet"></p></div>
+          <div id="case-evidence" class="evidence stack"></div>
+          <div id="case-runs" class="stack" hidden></div>
+        </section>
+      </section>
+
+      <div class="grid">
+        <section class="panel stack" aria-labelledby="rules-title">
+          <h2 id="rules-title">Contrôles de promotion</h2>
+          <ul id="rules" class="rules"></ul>
+        </section>
+        <section class="panel stack" aria-labelledby="events-title">
+          <h2 id="events-title">Journal des décisions</h2>
+          <ol id="events" class="events"></ol>
+        </section>
+      </div>
+    </div>
+  </main>
+  <script type="application/json" id="embedded-report"></script>
+  <script>
+    const find = (id) => document.getElementById(id);
+    const number = new Intl.NumberFormat("fr-FR");
+    const timestamp = new Intl.DateTimeFormat("fr-FR", {
+      dateStyle: "short", timeStyle: "medium", timeZone: "UTC",
+    });
+    const statuses = {
+      prepared: ["Replays en attente", "warn"],
+      promoted: ["Promu automatiquement", "good"],
+      shadow: ["Maintenu en Shadow Review", "warn"],
+      rejected: ["Candidat bloqué", "bad"],
+      rolled_back: ["Version stable réactivée", "bad"],
+    };
+    const splits = { incident: "Incident", control: "Contrôle", holdout: "Corpus indépendant" };
+    const verdicts = { bug: "Défaut", clear: "Alerte écartée", unknown: "Indéterminé" };
+    const ruleLabels = {
+      incident_reproduced: "Fausse alerte initiale reproduite",
+      positive_control: "Témoin positif présent",
+      real_holdout: "Validation sur des PR inédites",
+      no_false_alert: "Zéro fausse alerte confirmée",
+      no_known_miss: "Zéro défaut connu manqué",
+      conclusive: "Verdicts concluants",
+      stable_unchanged: "Version active stable pendant la campagne",
+    };
+    const eventLabels = {
+      prepared: "Correction et références enregistrées",
+      replayed: "Replays avant et après correction terminés",
+      promoted: "Candidat promu automatiquement",
+      shadow: "Candidat maintenu en Shadow Review",
+      rejected: "Candidat bloqué automatiquement",
+      audit: "Audit après promotion",
+      rolled_back: "Version stable réactivée automatiquement",
+    };
+    const metrics = {
+      false_alerts: "Fausses alertes",
+      detected: "Défauts détectés",
+      missed: "Défauts manqués",
+      indeterminate: "Indéterminées",
+    };
+    let report;
+    let selected;
+    let importRevision = 0;
+
+    function element(tag, value, className) {
+      const node = document.createElement(tag);
+      if (value !== undefined) node.textContent = value;
+      if (className) node.className = className;
+      return node;
+    }
+
+    function badge(label, tone) {
+      const node = element("span", label, "badge");
+      node.dataset.tone = tone;
+      return node;
+    }
+
+    function validate(value) {
+      if (value?.schema_version !== 1 || typeof value.campaign_id !== "string"
+          || !Object.hasOwn(statuses, value.status) || !Array.isArray(value.cases)
+          || !Array.isArray(value.rules) || !Array.isArray(value.events)) {
+        throw new Error("Un rapport d’autocorrection Workbench de version 1 est attendu.");
+      }
+      const validCase = (row) => row && typeof row.id === "string" && typeof row.repository === "string"
+        && (row.kind === "github" || row.kind === "fixture")
+        && Object.hasOwn(splits, row.split) && Object.hasOwn(verdicts, row.expectation)
+        && ["before", "after"].every((phase) =>
+          Array.isArray(row[phase]) && row[phase].every((run) => run && Object.hasOwn(verdicts, run.verdict)));
+      const validRule = (rule) => rule && typeof rule.id === "string" && typeof rule.passed === "boolean";
+      const validEvent = (event) => event && typeof event.type === "string";
+      if (!value.cases.every(validCase) || !value.rules.every(validRule) || !value.events.every(validEvent)) {
+        throw new Error("Un cas, un contrôle ou une entrée du journal est incomplet.");
+      }
+      return value;
+    }
+
+    function count(rows, phase) {
+      const result = { false_alerts: 0, detected: 0, missed: 0, indeterminate: 0, replays: 0 };
+      for (const row of rows) {
+        for (const run of row[phase]) {
+          result.replays += 1;
+          if (row.expectation === "unknown" || run.verdict === "unknown") result.indeterminate += 1;
+          if (row.expectation === "bug" && run.verdict === "bug") result.detected += 1;
+          if (row.expectation === "bug" && run.verdict !== "bug") result.missed += 1;
+          if (row.expectation === "clear" && run.verdict === "bug") result.false_alerts += 1;
+        }
+      }
+      return result;
+    }
+
+    function comparison(a, b, key) {
+      const format = (side) => side.replays ? number.format(side[key]) : "—";
+      return `${format(a)} → ${format(b)}`;
+    }
+
+    function setFilter(id, values, placeholder, labels) {
+      find(id).replaceChildren(new Option(placeholder, ""), ...values.map((value) =>
+        new Option(labels?.[value] ?? value, value)));
+      find(`${id}-filter`).hidden = values.length < 2;
+    }
+
+    function caseLabel(row) {
+      return row.kind === "fixture" ? `Cas local · ${row.id}` : `${row.repository} #${row.pull_request}`;
+    }
+
+    function quantity(count, singular, plural) {
+      return `${number.format(count)} ${count > 1 ? plural : singular}`;
+    }
+
+    function showReport() {
+      const [status, tone] = statuses[report.status];
+      find("campaign").textContent = report.campaign_id;
+      find("status").textContent = status;
+      find("status").dataset.tone = tone;
+      const versionLabel = (label, value) =>
+        value ? `${label} ${String(value).slice(0, 12)}` : "";
+      find("versions").textContent = [
+        versionLabel("Candidat", report.candidate),
+        versionLabel("Avant campagne", report.stable_version),
+        versionLabel("Actif", report.active_version),
+        Number.isInteger(report.repeats)
+          ? `${quantity(report.repeats, "replay prévu", "replays prévus")} par variante`
+          : "",
+      ].filter(Boolean).join(" · ");
+      const patch = typeof report.correction_diff === "string" ? report.correction_diff : "";
+      find("correction-diff").textContent = patch;
+      find("correction").hidden = !patch.trim();
+      find("correction").open = false;
+      const repos = [...new Set(report.cases.map((row) => row.repository))].sort();
+      const corpus = [...new Set(report.cases.map((row) => row.split))];
+      setFilter("repo", repos, "Tous les dépôts");
+      setFilter("split", corpus, "Tous les corpus", splits);
+      selected = null;
+      renderComparison();
+      showRules();
+      showEvents();
+      find("report").hidden = false;
+    }
+
+    function renderComparison() {
+      const repo = find("repo").value;
+      const split = find("split").value;
+      const rows = report.cases.filter((row) => (!repo || repo === row.repository) && (!split || split === row.split));
+      const a = count(rows, "before");
+      const b = count(rows, "after");
+      const evaluated = rows.filter((row) => row.before.length && row.after.length);
+      const prCount = new Set(evaluated.filter((row) => row.kind === "github")
+        .map((row) => JSON.stringify([row.repository.toLowerCase(), row.pull_request, row.sha]))).size;
+      const fixtureCount = evaluated.filter((row) => row.kind === "fixture").length;
+      const refCount = rows.filter((row) => row.expectation === "bug").length;
+      const unknownCount = rows.filter((row) => row.expectation === "unknown").length;
+      find("scope").textContent = [
+        quantity(prCount, "PR réelle appariée", "PR réelles appariées"),
+        fixtureCount ? quantity(fixtureCount, "cas local apparié", "cas locaux appariés") : "",
+        quantity(refCount, "cas avec défaut connu", "cas avec défaut connu"),
+        quantity(unknownCount, "cas sans verdict de référence", "cas sans verdict de référence"),
+      ].filter(Boolean).join(" · ");
+      const stats = Object.entries(metrics).map(([key, label]) => {
+        const card = element("div", undefined, "stat");
+        const figure = element("strong", comparison(a, b, key));
+        if (key === "missed" && b.missed) figure.dataset.tone = "bad";
+        if (key === "false_alerts" && a.replays && b.replays && b.false_alerts < a.false_alerts) {
+          figure.dataset.tone = "good";
+        }
+        card.append(element("p", label, "quiet"), figure, element("p", "Verdicts avant → après", "quiet"));
+        return card;
+      });
+      find("stats").replaceChildren(...stats);
+
+      selected = rows.find((row) => row === selected) ?? rows[0] ?? null;
+      const tableRows = rows.map((row) => {
+        const tr = element("tr");
+        tr.dataset.selected = String(row === selected);
+        const button = element("button", caseLabel(row));
+        button.type = "button";
+        button.setAttribute("aria-controls", "case-detail");
+        button.setAttribute("aria-pressed", String(row === selected));
+        button.addEventListener("click", () => {
+          selected = row;
+          for (const entry of find("cases").rows) {
+            entry.dataset.selected = String(entry === tr);
+            entry.querySelector("button")?.setAttribute("aria-pressed", String(entry === tr));
+          }
+          showCase();
+        });
+        const pr = element("td");
+        pr.append(button, element("p", row.criterion, "quiet"));
+        const before = count([row], "before");
+        const after = count([row], "after");
+        tr.append(pr, element("td", splits[row.split]), ...Object.keys(metrics).map((key) =>
+          element("td", comparison(before, after, key))));
+        return tr;
+      });
+      find("cases").replaceChildren(...tableRows);
+      if (!tableRows.length) {
+        const row = element("tr");
+        const cell = element("td", "Aucun cas pour cette sélection.");
+        cell.colSpan = 6;
+        row.append(cell);
+        find("cases").append(row);
+      }
+      showCase();
+    }
+
+    function sourceLabel(source) {
+      const label = String(source ?? "");
+      let url;
+      try { url = new URL(label); } catch { return element("p", label, "quiet"); }
+      if (url.protocol !== "https:" || url.username || url.password) return element("p", label, "quiet");
+      const link = element("a", label);
+      link.href = url.href;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      const paragraph = element("p", undefined, "quiet");
+      paragraph.append(link);
+      return paragraph;
+    }
+
+    function showCase() {
+      find("case-detail").hidden = !selected;
+      if (!selected) return;
+      find("case-title").textContent = caseLabel(selected);
+      find("case-sha").textContent = `SHA ${selected.sha ?? "—"}`;
+      const evidence = selected.evidence;
+      find("case-evidence").replaceChildren(
+        element("h3", `Verdict de référence · ${verdicts[selected.expectation]}`),
+        element("p", evidence?.detail ?? "Preuve indisponible."),
+      );
+      if (evidence?.source) find("case-evidence").append(sourceLabel(evidence.source));
+      if (evidence?.verifier) {
+        find("case-evidence").append(element("p", `Vérification · ${evidence.verifier}`, "quiet"));
+      }
+      const runs = ["before", "after"].flatMap((phase) => selected[phase].map((run) => ({ phase, run })));
+      find("case-runs").hidden = !runs.length;
+      if (!runs.length) return;
+      const table = element("table");
+      const caption = element("caption", "Verdicts des sous-agents par replay", "sr-only");
+      const header = element("tr");
+      for (const label of ["Variante", "Replay", "Sous-agent", "Verdict", "Éléments observés"]) {
+        const cell = element("th", label);
+        cell.scope = "col";
+        header.append(cell);
+      }
+      const head = element("thead");
+      head.append(header);
+      const body = element("tbody");
+      for (const { phase, run } of runs) {
+        const row = element("tr");
+        for (const value of [
+          phase === "before" ? "Avant" : "Après",
+          run.replay ?? "—",
+          run.reviewer ?? "—",
+          verdicts[run.verdict],
+          run.detail ?? "—",
+        ]) row.append(element("td", value));
+        body.append(row);
+      }
+      table.append(caption, head, body);
+      const wrap = element("div", undefined, "table-wrap");
+      wrap.append(table);
+      find("case-runs").replaceChildren(element("h3", "Replays Codex"), wrap);
+    }
+
+    function showRules() {
+      const entries = report.rules.map((rule) => {
+        const item = element("li");
+        const title = element("div", undefined, "spread");
+        title.append(element("strong", ruleLabels[rule.id] ?? rule.id),
+          badge(rule.passed ? "Passé" : "Bloqué", rule.passed ? "good" : "bad"));
+        item.append(title);
+        if (rule.detail) item.append(element("p", rule.detail, "quiet"));
+        return item;
+      });
+      find("rules").replaceChildren(...(entries.length ? entries : [element("li", "Contrôles en attente.", "quiet")]));
+    }
+
+    function showEvents() {
+      const entries = report.events.map((event) => {
+        const item = element("li");
+        const date = new Date(event.time);
+        if (event.time && !Number.isNaN(date.valueOf())) {
+          const time = element("time", `${timestamp.format(date)} UTC`);
+          time.dateTime = date.toISOString();
+          item.append(time);
+        }
+        item.append(element("strong", eventLabels[event.type] ?? event.type));
+        if (event.detail) {
+          const ids = typeof event.detail === "string" ? event.detail.split(", ") : [];
+          const detail = ids.length && ids.every((id) => Object.hasOwn(ruleLabels, id))
+            ? ids.map((id) => ruleLabels[id]).join(" · ") : event.detail;
+          item.append(element("p", detail, "quiet"));
+        }
+        if (event.revision?.sha) item.append(element("p", `SHA ${event.revision.sha}`, "quiet"));
+        if (event.evidence?.detail) item.append(element("p", event.evidence.detail, "quiet"));
+        if (event.evidence?.source) item.append(sourceLabel(event.evidence.source));
+        if (event.evidence?.verifier) {
+          item.append(element("p", `Vérification · ${event.evidence.verifier}`, "quiet"));
+        }
+        return item;
+      });
+      find("events").replaceChildren(...(entries.length ? entries : [element("li", "Aucun événement.", "quiet")]));
+    }
+
+    function loadReport(contents) {
+      report = validate(JSON.parse(contents));
+      showReport();
+    }
+
+    function showImportError(error) {
+      const message = error instanceof SyntaxError ? "Le fichier ne contient pas de JSON lisible." : error.message;
+      find("import-error").textContent = message;
+      find("import-error").hidden = false;
+    }
+
+    find("repo").addEventListener("change", renderComparison);
+    find("split").addEventListener("change", renderComparison);
+    find("report-file").addEventListener("change", async (event) => {
+      const revision = ++importRevision;
+      const [file] = event.target.files;
+      find("import-error").hidden = true;
+      if (!file) return;
+      find("report").hidden = true;
+      try {
+        const contents = await file.text();
+        if (revision !== importRevision) return;
+        loadReport(contents);
+      } catch (error) {
+        if (revision !== importRevision) return;
+        showImportError(error);
+      }
+    });
+    const embeddedReport = find("embedded-report").textContent.trim();
+    if (embeddedReport) {
+      try { loadReport(embeddedReport); } catch (error) { showImportError(error); }
+    }
+  </script>
+</body>
+</html>

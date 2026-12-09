@@ -118,9 +118,15 @@ Après avoir confirmé une erreur de revue à partir d’une preuve indépendant
 - `propose` prépare un paquet et une référence candidats dans un dossier isolé.
 - `check` vérifie que la sortie initiale révèle l’erreur et qu’un nouveau sous-agent la corrige au rejeu.
 
-Un rejeu réussi laisse le candidat en attente. L’ajout au corpus et l’adoption de la modification du skill passent par une revue humaine.
+Dans le flux manuel, un rejeu réussi laisse le candidat en attente de revue.
 
 Le [signalement synthétique sur une borne de stock](examples/papercuts/boundary.json) et sa [sortie de rejeu](examples/papercuts/boundary-replay.json) permettent d’essayer le workflow avec des données fictives.
+
+## Autocorriger les fausses alertes en Shadow Review
+
+Demander à Codex d’exécuter la [boucle autonome](.agents/skills/skill-workshop/references/autocorrect.md) avec `$skill-workshop`. Un sous-agent propose une correction à partir d’une fausse alerte confirmée par une preuve indépendante. Des agents neufs comparent la version stable et le candidat sur les mêmes cas, dont un témoin positif et un corpus de validation sur des PR réelles de plusieurs dépôts. La décision et les versions actives sont conservées dans l’espace de travail du kit.
+
+Le [dashboard d’autocorrection](.agents/skills/skill-workshop/references/autocorrect-dashboard.html) ouvre le rapport JSON local et permet d’inspecter les verdicts par dépôt, PR et replay, les preuves et les décisions. L’atelier peut être relancé sur un audit ou un signalement ultérieur.
 
 ## Lire les résultats d’outils en Code Mode
 
