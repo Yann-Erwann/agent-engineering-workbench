@@ -117,3 +117,7 @@ Après avoir confirmé une erreur de revue à partir d’une preuve indépendant
 - `check` vérifie que la sortie initiale révèle l’erreur et qu’un nouveau sous-agent la corrige au rejeu.
 
 Un rejeu réussi laisse le candidat en attente. L’ajout au corpus et l’adoption de la modification du skill passent par une revue humaine.
+
+## Lire les résultats d’outils en Code Mode
+
+Le [guide Code Mode](.agents/skills/skill-workshop/references/code-mode.md) décrit les deux commandes du kit installé. `code_capture.py` exécute des lectures Git sur des commits identifiés et écrit chaque résultat dans un fichier. `code_read.py` donne aux sous-agents un catalogue, puis la ressource ou la plage de lignes qu’ils demandent. Une trace locale enregistre les octets transmis à chaque appel.
