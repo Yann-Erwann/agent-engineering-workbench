@@ -1,5 +1,6 @@
 """Score saved review findings against a labeled corpus."""
 
+import argparse
 import json
 from pathlib import Path, PurePosixPath, PureWindowsPath
 
@@ -103,3 +104,21 @@ def evaluate_shadow_review(reference_path: Path, findings_path: Path) -> dict:
             "recall": matched / reference_count if reference_count else None,
         },
     }
+
+
+def main() -> int:
+    """Run the same scorer from an installed Codex skill."""
+    parser = argparse.ArgumentParser(description="Comparer des constats à une revue de référence")
+    parser.add_argument("--reference", type=Path, required=True)
+    parser.add_argument("--findings", type=Path, required=True)
+    args = parser.parse_args()
+    try:
+        report = evaluate_shadow_review(args.reference, args.findings)
+    except (OSError, ValueError) as error:
+        parser.error(str(error))
+    print(json.dumps(report, ensure_ascii=False, indent=2))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

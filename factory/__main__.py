@@ -7,6 +7,7 @@ from pathlib import Path
 from .evaluation import evaluate
 from .github_evaluation import evaluate_github
 from .incidents import log_papercut, propose_regression
+from .kit import install_kit
 from .shadow_review import evaluate_shadow_review
 from .workshop import build_skill
 
@@ -47,6 +48,12 @@ def _evaluate_github(args: argparse.Namespace) -> int:
 def _shadow_review(args: argparse.Namespace) -> int:
     report = evaluate_shadow_review(args.reference, args.findings)
     print(json.dumps(report, ensure_ascii=False, indent=2))
+    return 0
+
+
+def _install_kit(args: argparse.Namespace) -> int:
+    for path in install_kit(args.target):
+        print(path)
     return 0
 
 
@@ -94,6 +101,10 @@ def main() -> int:
         "--reference", type=Path, default=Path("examples/shadow-review/reference.json")
     )
     shadow.set_defaults(run=_shadow_review)
+
+    install = commands.add_parser("install-kit", help="Installer les skills Codex dans un projet")
+    install.add_argument("--target", type=Path, required=True, help="Dossier du projet")
+    install.set_defaults(run=_install_kit)
 
     args = parser.parse_args()
     try:
