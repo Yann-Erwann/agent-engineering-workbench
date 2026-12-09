@@ -1,0 +1,15 @@
+[
+  {
+    "case_id": "delivery-date",
+    "findings": [
+      {"path": "shipping.py", "line": 2, "category": "correctness", "summary": "Une livraison à la date promise devient en retard."}
+    ]
+  },
+  {
+    "case_id": "invoice-sort",
+    "findings": [
+      {"path": "invoices.py", "line": 2, "category": "correctness", "summary": "reverse=True affiche les factures de la plus récente à la plus ancienne."}
+    ]
+  },
+  {"case_id": "cart-total", "findings": []}
+]

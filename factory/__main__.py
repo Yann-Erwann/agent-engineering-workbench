@@ -7,6 +7,7 @@ from pathlib import Path
 from .evaluation import evaluate
 from .github_evaluation import evaluate_github
 from .incidents import log_papercut, propose_regression
+from .shadow_review import evaluate_shadow_review
 from .workshop import build_skill
 
 
@@ -41,6 +42,12 @@ def _evaluate_github(args: argparse.Namespace) -> int:
     print(json.dumps(report, ensure_ascii=False, indent=2))
     summary = report["summary"]
     return int(summary["both_correct"] != summary["pair_count"])
+
+
+def _shadow_review(args: argparse.Namespace) -> int:
+    report = evaluate_shadow_review(args.reference, args.findings)
+    print(json.dumps(report, ensure_ascii=False, indent=2))
+    return 0
 
 
 def main() -> int:
@@ -80,6 +87,13 @@ def main() -> int:
         help="Tarifs en USD par million de tokens",
     )
     github.set_defaults(run=_evaluate_github)
+
+    shadow = commands.add_parser("shadow-review", help="Comparer des constats à une revue de référence")
+    shadow.add_argument("--findings", type=Path, required=True)
+    shadow.add_argument(
+        "--reference", type=Path, default=Path("examples/shadow-review/reference.json")
+    )
+    shadow.set_defaults(run=_shadow_review)
 
     args = parser.parse_args()
     try:
