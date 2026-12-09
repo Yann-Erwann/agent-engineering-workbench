@@ -88,3 +88,22 @@ python3 -m factory shadow-review --findings .workbench/review-skill.json
 Le rapport rapproche les constats par cas, chemin, ligne et catégorie. Il distingue les constats concordants, les constats sans correspondance et les défauts de référence manqués. Les constats sans correspondance restent à examiner, puisqu’une référence peut être incomplète. La précision est calculée sur les constats émis et le rappel sur les défauts de référence. Une mesure sans dénominateur est indiquée par `null`.
 
 Pour tester sur des PR réelles, conserver le diff exact vu par l’agent et établir la référence à partir des revues humaines et des corrections confirmées. La commande accepte cette référence via `--reference`.
+
+## Installer le kit Codex dans un projet
+
+Depuis la racine de ce dépôt, avec Python 3.10 ou plus récent.
+
+```sh
+python3 -m factory install-kit --target /chemin/vers/le-projet
+```
+
+Le kit installe `skill-workshop`, `silent-code-review` et un scoreur Python autonome sous `.agents/skills/` dans le projet choisi. Une installation identique peut être rejouée. Une version différente déjà présente est signalée afin que son contenu reste disponible pour comparaison.
+
+Dans une session Codex ouverte sur le projet cible, invoquer `$skill-workshop` avec la tâche, les révisions à comparer et le résultat attendu. Le [modèle de spec](.agents/skills/skill-workshop/references/spec-template.md) aide à figer les critères. Le [protocole](.agents/skills/skill-workshop/references/protocol.md) décrit le paquet, les passages à l’aveugle, la commande de score et la revue des preuves. Le même atelier compare un mode sans skill à un mode avec skill, ou deux révisions d’un skill. La délégation utilise les sous-agents Codex de la session.
+
+```sh
+cd /chemin/vers/le-projet
+python3 .agents/skills/skill-workshop/scripts/score.py \
+  --reference /chemin/vers/reference.json \
+  --findings /chemin/vers/findings.json
+```
