@@ -166,7 +166,8 @@ function addRow(body, cells) {
 }
 
 function apiPath(campaign, name) {
-  return `/api/campaigns/${encodeURIComponent(campaign.id)}/${name}`;
+  const prefix = globalThis.workbenchPortable ? "/" : "./";
+  return `${prefix}api/campaigns/${encodeURIComponent(campaign.id)}/${name}`;
 }
 
 function caseLabel(item) {

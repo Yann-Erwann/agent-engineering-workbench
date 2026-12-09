@@ -1,12 +1,9 @@
-"""Export the dashboard and one workspace snapshot as a standalone HTML file."""
+"""Render the dashboard for the live server and for standalone snapshots."""
 
 import json
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 from uuid import uuid4
-
-from .dashboard import get_campaign, get_workspace
-
 
 _ASSETS = Path(__file__).with_name("dashboard_ui")
 _STYLE_TAG = '<link rel="stylesheet" href="/styles.css">'
@@ -26,13 +23,17 @@ def _literal(value: object) -> str:
 
 
 def _asset(name: str) -> str:
-    return (_ASSETS / name).read_text(encoding="utf-8")
+    asset = _ASSETS / name
+    if asset.is_symlink() or not asset.is_file():
+        raise ValueError(f"Ressource du dashboard indisponible : {name}")
+    return asset.read_text(encoding="utf-8")
 
 
-def _render(snapshot: dict) -> str:
-    page = _asset("index.html")
+def render_dashboard(snapshot: dict | None = None) -> str:
+    """Render the same assets inline with either a live API or a local snapshot."""
+    page = _asset("page.html")
     stylesheet = _asset("styles.css")
-    local_script = _asset("local.js")
+    local_script = _asset("local.js") if snapshot is not None else ""
     app = _asset("app.js")
     details = _asset("details.js")
     if (
@@ -45,9 +46,12 @@ def _render(snapshot: dict) -> str:
     ):
         raise ValueError("Une ressource du dashboard ne peut pas être intégrée.")
 
-    scripts = f'''<script id="workbench-snapshot" type="application/json">{_literal(snapshot)}</script>
+    scripts = ""
+    if snapshot is not None:
+        scripts = f'''<script id="workbench-snapshot" type="application/json">{_literal(snapshot)}</script>
   <script>{local_script}</script>
-  <script>
+  '''
+    scripts += f'''<script>
     (() => {{
       "use strict";
       const renderCampaign = (() => {{
@@ -66,8 +70,10 @@ def _render(snapshot: dict) -> str:
 
 def export_dashboard(workspace: Path, output: Path) -> Path:
     """Write a self-contained snapshot without copying campaign data into source files."""
+    from .dashboard import get_campaign, get_workspace
+
     campaigns = [get_campaign(workspace, row["id"]) for row in get_workspace(workspace)["campaigns"]]
-    page = _render({"id": uuid4().hex, "campaigns": campaigns})
+    page = render_dashboard({"id": uuid4().hex, "campaigns": campaigns})
     output = output.absolute()
     if output.is_symlink():
         raise ValueError("La copie du dashboard doit être exportée dans un fichier ordinaire.")

@@ -120,7 +120,8 @@ function navigation(route, campaign) {
 
 async function api(path, body) {
   const request = window.workbenchFetch ?? fetch.bind(window);
-  const response = await request(path, body === undefined ? undefined : {
+  const endpoint = window.workbenchFetch ? path : `.${path}`;
+  const response = await request(endpoint, body === undefined ? undefined : {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),

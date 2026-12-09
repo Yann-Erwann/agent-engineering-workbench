@@ -12,10 +12,11 @@ from pathlib import Path
 from urllib.parse import urlsplit
 from uuid import uuid4
 
+from .dashboard_bundle import render_dashboard
+
 
 _ASSETS = Path(__file__).with_name("dashboard_ui")
 _FILES = {
-    "index.html": "text/html; charset=utf-8",
     "app.js": "text/javascript; charset=utf-8",
     "details.js": "text/javascript; charset=utf-8",
     "styles.css": "text/css; charset=utf-8",
@@ -373,6 +374,9 @@ class _DashboardHandler(BaseHTTPRequestHandler):
         return value
 
     def _get(self, path: str) -> None:
+        if path in {"/", "/index.html"}:
+            self._respond(200, render_dashboard().encode("utf-8"), "text/html; charset=utf-8")
+            return
         if path == "/api/workspace":
             self._send_json(200, get_workspace(self.server.workspace))
             return
@@ -388,8 +392,8 @@ class _DashboardHandler(BaseHTTPRequestHandler):
                     raise _NotFound("Aucun rapport n’a encore été importé pour cette campagne.")
                 self._send_json(200, value, f"{attachment}-{campaign_id}.json")
             return
-        name = "index.html" if path == "/" else path.removeprefix("/assets/").removeprefix("/")
-        if name not in _FILES or (path != "/" and name == "index.html"):
+        name = path.removeprefix("/assets/").removeprefix("/")
+        if name not in _FILES:
             raise _NotFound("Page ou ressource introuvable.")
         asset = _ASSETS / name
         if not asset.is_file() or asset.is_symlink():

@@ -15,6 +15,7 @@ from factory.dashboard import (
     import_report,
     record_dashboard_event,
 )
+from factory.dashboard_bundle import export_dashboard
 
 
 _PIN = {"repository": "example/service", "pull_request": 17, "sha": "a" * 40}
@@ -63,6 +64,24 @@ class DashboardTests(unittest.TestCase):
         self.directory = TemporaryDirectory()
         self.addCleanup(self.directory.cleanup)
         self.workspace = Path(self.directory.name) / "dashboard"
+
+    def call_http(self, path, body=None):
+        server = SimpleNamespace(workspace=self.workspace, local_only=True)
+        method = "POST" if body is not None else "GET"
+        headers = [f"{method} {path} HTTP/1.1", "Host: localhost", "Connection: close"]
+        payload = b""
+        if body is not None:
+            payload = json.dumps(body).encode("utf-8")
+            headers.extend(["Content-Type: application/json", f"Content-Length: {len(payload)}"])
+        request = "\r\n".join(headers).encode("ascii") + b"\r\n\r\n" + payload
+        wire = BytesIO()
+        client = SimpleNamespace(makefile=lambda *_: BytesIO(request), sendall=wire.write)
+        with patch.object(_DashboardHandler, "log_message"):
+            _DashboardHandler(client, ("127.0.0.1", 0), server)
+        response_wire = SimpleNamespace(makefile=lambda *_: BytesIO(wire.getvalue()))
+        with HTTPResponse(response_wire) as response:
+            response.begin()
+            return response.status, response.headers, response.read()
 
     def test_request_persists_and_waits_until_codex_records_progress(self):
         campaign = create_campaign(self.workspace, _request())
@@ -122,24 +141,9 @@ class DashboardTests(unittest.TestCase):
         self.assertIn("rolled_back", [event["type"] for event in rolled_back["events"]])
 
     def test_http_create_import_and_export(self):
-        server = SimpleNamespace(workspace=self.workspace, local_only=True)
-
         def call(path, body=None):
-            method = "POST" if body is not None else "GET"
-            headers = [f"{method} {path} HTTP/1.1", "Host: localhost", "Connection: close"]
-            payload = b""
-            if body is not None:
-                payload = json.dumps(body).encode("utf-8")
-                headers.extend(["Content-Type: application/json", f"Content-Length: {len(payload)}"])
-            request = "\r\n".join(headers).encode("ascii") + b"\r\n\r\n" + payload
-            wire = BytesIO()
-            client = SimpleNamespace(makefile=lambda *_: BytesIO(request), sendall=wire.write)
-            with patch.object(_DashboardHandler, "log_message"):
-                _DashboardHandler(client, ("127.0.0.1", 0), server)
-            response_wire = SimpleNamespace(makefile=lambda *_: BytesIO(wire.getvalue()))
-            with HTTPResponse(response_wire) as response:
-                response.begin()
-                return response.status, response.headers, json.load(response)
+            status, headers, payload = self.call_http(path, body)
+            return status, headers, json.loads(payload)
 
         status, _, created = call("/api/campaigns", _request())
         self.assertEqual(status, 201)
@@ -155,6 +159,54 @@ class DashboardTests(unittest.TestCase):
         _, headers, exported = call(base + "/report")
         self.assertIn("attachment;", headers["Content-Disposition"])
         self.assertEqual(exported, report)
+
+    def assert_inline_app_assets(self, html):
+        self.assertIn("<style>", html)
+        self.assertIn(".app-shell", html)
+        self.assertIn("function renderCampaign(", html)
+        self.assertNotIn('rel="stylesheet" href=', html)
+        self.assertNotIn('src="/app.js"', html)
+        self.assertNotIn('src="./app.js"', html)
+
+    def test_http_preview_paths_inline_the_app_without_embedding_the_workspace(self):
+        report = _report()
+        import_report(self.workspace, report)
+
+        status, headers, root_page = self.call_http("/")
+        self.assertEqual(status, 200)
+        self.assertEqual(headers.get_content_type(), "text/html")
+        status, headers, index_page = self.call_http("/index.html")
+        self.assertEqual(status, 200)
+        self.assertEqual(headers.get_content_type(), "text/html")
+        self.assertEqual(index_page, root_page)
+
+        html = root_page.decode("utf-8")
+        self.assert_inline_app_assets(html)
+        self.assertNotIn('id="workbench-snapshot"', html)
+        self.assertNotIn(report["campaign_id"], html)
+
+        for path, media_type in (("/styles.css", "text/css"), ("/app.js", "text/javascript")):
+            status, headers, asset = self.call_http(path)
+            self.assertEqual(status, 200)
+            self.assertEqual(headers.get_content_type(), media_type)
+            self.assertTrue(asset)
+        status, _, overview = self.call_http("/api/workspace")
+        self.assertEqual(status, 200)
+        self.assertEqual(len(json.loads(overview)["campaigns"]), 1)
+
+    def test_exported_preview_contains_a_workspace_snapshot_and_inline_assets(self):
+        report = _report()
+        import_report(self.workspace, report)
+        output = Path(self.directory.name) / "preview" / "index.html"
+
+        html = export_dashboard(self.workspace, output).read_text(encoding="utf-8")
+        self.assert_inline_app_assets(html)
+        source = html.split('<script id="workbench-snapshot" type="application/json">', 1)
+        self.assertEqual(len(source), 2)
+        snapshot = json.loads(source[1].split("</script>", 1)[0])
+        self.assertIn("id", snapshot)
+        self.assertEqual(len(snapshot["campaigns"]), 1)
+        self.assertEqual(snapshot["campaigns"][0]["report"], report)
 
 
 if __name__ == "__main__":
