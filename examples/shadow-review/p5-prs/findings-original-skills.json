@@ -1,0 +1,15 @@
+[
+  {"case_id":"p5-pr-2","findings":[]},
+  {"case_id":"p5-pr-9","findings":[{"path":"docker/compose.yaml","line":52,"category":"correctness","summary":"La sonde déclare l’API saine sur un 401 anonyme que Spring peut renvoyer avant tout accès à MySQL, même si la base est inutilisable."}]},
+  {"case_id":"p5-pr-10","findings":[]},
+  {"case_id":"p5-pr-17","findings":[]},
+  {"case_id":"p5-pr-18","findings":[{"path":"back/src/test/java/com/openclassrooms/mddapi/HealthProbeTests.java","line":20,"category":"correctness","summary":"Le test vérifie uniquement que les deux sondes renvoient UP. Il laisse passer une régression où une panne MySQL ferait tomber la sonde de vie ou laisserait la sonde de disponibilité à UP."}]},
+  {"case_id":"p5-pr-27","findings":[{"path":"docker/compose.recovery.yaml","line":31,"category":"correctness","summary":"Une seule migration réussie suffit à valider un historique qui contient aussi des migrations en échec."}]},
+  {"case_id":"p5-pr-29","findings":[]},
+  {"case_id":"p5-pr-30","findings":[{"path":"back/src/test/k6/observability/grafana/dashboards/feed.json","line":1160,"category":"correctness","summary":"Le panneau affiche une série vide lors d’un passage sans navigateur sans indiquer que la métrique est indisponible dans ce mode."}]},
+  {"case_id":"p5-pr-30-otlp","findings":[{"path":"back/src/test/k6/README.md","line":312,"category":"correctness","summary":"Le script annonce le succès après un HTTP 200 même si le corps OTLP signale des points rejetés dans partialSuccess.rejectedDataPoints."}]},
+  {"case_id":"p5-pr-34","findings":[
+    {"path":"front/cypress/e2e/articles.cy.ts","line":24,"category":"correctness","summary":"Le contenu de test contient un seul saut de ligne et replace convertit uniquement la première occurrence en frappe Entrée."},
+    {"path":"front/cypress/e2e/comments.cy.ts","line":44,"category":"correctness","summary":"Le commentaire de test contient un seul saut de ligne et replace convertit uniquement la première occurrence en frappe Entrée."}
+  ]}
+]

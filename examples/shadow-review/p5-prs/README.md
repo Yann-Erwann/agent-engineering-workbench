@@ -43,3 +43,5 @@ Deux remarques dans chaque mode illustrent les limites du contexte partiel. La P
 Sur la PR #27, le prédicat SQL de restauration accepte un historique contenant à la fois un succès et un échec si les tables de session sont vides. Cela a été vérifié en évaluant le prédicat sur ces données. La restauration MySQL complète avec cet historique n’a pas été exécutée.
 
 Sur ce lot ciblé, le skill n’a pas détecté de défaut de référence supplémentaire et n’a pas réduit les remarques liées au contexte absent.
+
+Le [rejeu avec les six skills d’origine du P5](original-skills.md) ajoute une troisième configuration sur les mêmes dix cas.
