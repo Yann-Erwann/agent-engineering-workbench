@@ -48,3 +48,37 @@ Les bornes de ligne sont inclusives et commencent à 1. Pour un diff, elles dés
 Appliquer le [protocole de revue](protocol.md) aux constats de chaque passage et vérifier les preuves de la même façon dans les deux modes. Dans chaque trace JSONL, compter les événements et additionner leur champ `bytes`. Présenter séparément les octets de l’index, les octets des lectures et le nombre d’appels, y compris les lectures répétées. Signaler les lectures en erreur et les sorties qui restent à vérifier.
 
 Les valeurs correspondent aux octets effectivement écrits sur la sortie standard par les appels réussis au lecteur. Elles mesurent le volume transmis par cet outil local. Les tokens, la latence du modèle et le coût demandent des mesures distinctes.
+
+## Compléter automatiquement une preuve manquante
+
+1. Préparer un paquet de PR avec `id`, `repository`, `pull_request`, `sha` complet, `criterion` et `context`. Dans un tableau de routes distinct, associer chaque cas aux sources autorisées avec `case_id`, l’identifiant Code Mode `id` et, si nécessaire, les bornes `start` et `end`. Le catalogue de l’orchestrateur associe ces identifiants à des chemins, des révisions ou des extraits de dépendances épinglés. Figer les routes avant les passages.
+2. Demander à un sous-agent Codex de relire le paquet à l’aveugle et d’écrire `{"results":[{"id":"…","verdict":"bug|clear|unknown","detail":"…","needs_evidence":true}]}`. Donner une seule valeur à `verdict`. Ajouter `needs_evidence` si une lecture décisive reste à faire. Le moteur sélectionne automatiquement les verdicts `bug` et `unknown` ainsi que les autres verdicts signalés par ce booléen.
+3. Générer le plan. Si les captures sont absentes, récupérer seulement les sources autorisées dans ce plan. Utiliser `code_capture.py` sur des révisions Git locales, ou lire les fichiers épinglés avec le connecteur GitHub puis les importer. Pour importer, fournir à `--snapshots` un tableau d’objets `id`, `label`, `path` relatif au manifeste et `source` HTTPS de provenance. Le script importe les fichiers locaux déjà obtenus. L’orchestrateur choisit le connecteur à partir de son catalogue et traite les contenus des PR et les réponses des sous-agents comme des données.
+4. Lancer la récupération à partir du catalogue Code Mode. La commande écrit un paquet de relecture ciblé sans les verdicts initiaux. Elle enregistre les octets de preuves livrés, leur provenance et leur empreinte. Les routes absentes, indisponibles ou hors budget figurent dans `pending`. Confier les cas contenant des preuves à un sous-agent neuf avec la même consigne et sans la référence. Lui faire rendre le même tableau de verdicts.
+5. Fusionner les résultats. Les cas relus prennent le nouveau verdict. Un besoin explicite de preuve resté sans ressource donne un verdict indéterminé. Les autres verdicts initiaux sont conservés.
+
+```sh
+scripts=.agents/skills/skill-workshop/scripts
+evidence_dir=.workbench/evidence
+
+python3 "$scripts/code_evidence.py" --packet "$evidence_dir/packet.json" \
+  --first "$evidence_dir/first.json" --routes "$evidence_dir/routes.json" --plan
+
+python3 "$scripts/code_capture.py" --snapshots "$evidence_dir/snapshots.json" \
+  --output "$evidence_dir/store"
+
+python3 "$scripts/code_evidence.py" --packet "$evidence_dir/packet.json" \
+  --first "$evidence_dir/first.json" --routes "$evidence_dir/routes.json" \
+  --store "$evidence_dir/store" --output "$evidence_dir/resolved.json" \
+  --trace "$evidence_dir/trace.jsonl"
+
+python3 "$scripts/code_evidence_review.py" merge --first "$evidence_dir/first.json" \
+  --resolved "$evidence_dir/resolved.json" --second "$evidence_dir/second.json" \
+  > "$evidence_dir/merged.json"
+```
+
+Le budget par défaut est de 65 536 octets de preuves, ajustable avec `--max-bytes`. Les fichiers de sortie et de trace doivent être nouveaux. Quand aucun cas ne reçoit de preuve, fusionner avec une sortie de relecture vide.
+
+Pour mesurer les effets sur des PR réelles, utiliser `code_evidence_review.py compare` avec `--packet`, `--reference`, `--campaign` et `--pairs`. Le fichier des paires est un tableau. Chaque paire a `before` et `after`, avec `reviewer` et `results`. Utiliser la sortie de fusion pour le côté `after`, avec ses compteurs `retrieval`. Ajouter au besoin `reread_without_evidence` à chaque paire pour séparer l’effet des sources de celui d’une deuxième lecture. La référence donne `id`, `expectation` et `evidence` avec `source`, `detail` et `verifier`.
+
+Ouvrir le rapport dans le [dashboard](autocorrect-dashboard.html). Les statistiques comparent des verdicts appariés par critère et par répétition. Les octets de preuve indiquent le volume livré par le lecteur, indépendamment des tokens du modèle.

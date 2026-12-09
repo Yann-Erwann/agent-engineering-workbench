@@ -130,4 +130,6 @@ Le [dashboard d’autocorrection](.agents/skills/skill-workshop/references/autoc
 
 ## Lire les résultats d’outils en Code Mode
 
-Le [guide Code Mode](.agents/skills/skill-workshop/references/code-mode.md) décrit les deux commandes du kit installé. `code_capture.py` exécute des lectures Git sur des commits identifiés et écrit chaque résultat dans un fichier. `code_read.py` donne aux sous-agents un catalogue, puis la ressource ou la plage de lignes qu’ils demandent. Une trace locale enregistre les octets transmis à chaque appel.
+Le [guide Code Mode](.agents/skills/skill-workshop/references/code-mode.md) décrit les lectures du kit installé. `code_capture.py` exécute des lectures Git sur des commits identifiés et écrit chaque résultat dans un fichier. `code_read.py` donne aux sous-agents un catalogue, puis la ressource ou la plage de lignes qu’ils demandent. Une trace locale enregistre les octets transmis à chaque appel.
+
+Pour une Shadow Review, `$skill-workshop` peut aussi [récupérer automatiquement les preuves manquantes](.agents/skills/skill-workshop/references/code-mode.md#compléter-automatiquement-une-preuve-manquante). Le plan sélectionne les sources préautorisées à partir des premiers verdicts. Un sous-agent indépendant rejoue les cas enrichis et le rapport compare la qualité des verdicts, la couverture et le volume de preuves lu.

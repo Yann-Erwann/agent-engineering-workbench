@@ -11,6 +11,8 @@ Ce flux s’exécute dans une session Codex avec des sous-agents. La politique s
 5. Soumettre les sorties au moteur. Une seule fausse alerte confirmée ou un défaut connu manqué après correction rejette le candidat. Une preuve indéterminée, un corpus insuffisant ou un incident qui ne se reproduit pas en mode stable le maintient en observation. Sinon, le moteur active automatiquement la version candidate pour les prochaines revues. Si une autre version a été activée entre-temps, lancer une nouvelle campagne sur la version active.
 6. Après promotion, auditer aussi des PR sans alerte et réévaluer les cas qui reçoivent une preuve tardive. Un audit qui confirme une fausse alerte ou un défaut manqué rétablit la version précédente si le candidat concerné est toujours actif. Utiliser cet audit comme nouvel incident lorsque la preuve justifie une correction, puis réserver d’autres cas de validation au nouveau candidat.
 
+Si l’atelier utilise la [récupération de preuves en Code Mode](code-mode.md#compléter-automatiquement-une-preuve-manquante), appliquer la même politique de récupération aux deux versions d’un skill. Conserver les traces séparément et utiliser les verdicts finaux de chaque passage pour la décision.
+
 ## Contrats JSON
 
 Le paquet est un tableau d’objets avec `id`, `repository` au format `owner/name`, `pull_request`, `sha` complet, `split`, `criterion` et `context`. `context` contient les extraits nécessaires pour le critère. `kind` vaut `github` par défaut, ou `fixture` pour un cas local. Une même PR reste dans un seul groupe de validation.
