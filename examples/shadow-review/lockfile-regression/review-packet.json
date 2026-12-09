@@ -1,0 +1,88 @@
+[
+  {
+    "case_id": "p5-deps-01",
+    "scope": "Extrait de fichiers. L’inventaire complet des modifications n’est pas fourni.",
+    "requirement": "La nouvelle vérification OpenAPI du frontend doit générer les types à partir du contrat du backend et lancer le contrôle TypeScript sans émettre de code, via la commande invoquée dans la CI.",
+    "diff": "diff --git a/.github/workflows/ci.yml b/.github/workflows/ci.yml\nindex d0654a7..86be5df 100644\n--- a/.github/workflows/ci.yml\n+++ b/.github/workflows/ci.yml\n@@ -88,10 +88,7 @@ jobs:\n       - name: Install frontend dependencies\n         run: mise exec -- npm ci\n       - name: Check Angular client types against OpenAPI\n-        run: |\n-          mise exec -- npm ci --prefix ../contract-tests --ignore-scripts\n-          mise exec -- ../contract-tests/node_modules/.bin/openapi-typescript ../back/openapi.yaml -o ../back/target/openapi/types.d.ts\n-          mise exec -- ./node_modules/.bin/tsc -p ../contract-tests\n+        run: mise exec -- npm run check:contract\n       - name: Build frontend\n         run: mise exec -- npm run build\n       - name: Run frontend tests and coverage\ndiff --git a/front/package.json b/front/package.json\nindex 34d3360..252b566 100644\n--- a/front/package.json\n+++ b/front/package.json\n@@ -5,6 +5,7 @@\n     \"ng\": \"ng\",\n     \"start\": \"ng serve\",\n     \"build\": \"ng build\",\n+    \"check:contract\": \"openapi-typescript ../back/openapi.yaml -o out-tsc/openapi/types.d.ts && tsc -p tsconfig.contract.json\",\n     \"watch\": \"ng build --watch --configuration development\",\n     \"test\": \"ng test\"\n   },\n@@ -38,6 +39,7 @@\n     \"karma-coverage\": \"~2.2.0\",\n     \"karma-jasmine\": \"~5.1.0\",\n     \"karma-jasmine-html-reporter\": \"~2.0.0\",\n+    \"openapi-typescript\": \"7.13.0\",\n     \"typescript\": \"5.8.3\"\n   }\n }\ndiff --git a/front/tsconfig.contract.json b/front/tsconfig.contract.json\nnew file mode 100644\nindex 0000000..dcd61ce\n--- /dev/null\n+++ b/front/tsconfig.contract.json\n@@ -0,0 +1,7 @@\n+{\n+  \"extends\": \"./tsconfig.json\",\n+  \"compilerOptions\": {\n+    \"noEmit\": true\n+  },\n+  \"files\": [\"tests/angular-http.contract.ts\"]\n+}\n"
+  },
+  {
+    "case_id": "p5-deps-02",
+    "scope": "Inventaire exhaustif des chemins modifiés. Le diff montre les fichiers utiles et le relevé du lockfile porte sur l’état après modification.",
+    "requirement": "La nouvelle vérification OpenAPI du frontend doit générer les types à partir du contrat du backend et lancer le contrôle TypeScript sans émettre de code, via la commande invoquée dans la CI.",
+    "diff": "diff --git a/.github/workflows/ci.yml b/.github/workflows/ci.yml\nindex d0654a7..86be5df 100644\n--- a/.github/workflows/ci.yml\n+++ b/.github/workflows/ci.yml\n@@ -88,10 +88,7 @@ jobs:\n       - name: Install frontend dependencies\n         run: mise exec -- npm ci\n       - name: Check Angular client types against OpenAPI\n-        run: |\n-          mise exec -- npm ci --prefix ../contract-tests --ignore-scripts\n-          mise exec -- ../contract-tests/node_modules/.bin/openapi-typescript ../back/openapi.yaml -o ../back/target/openapi/types.d.ts\n-          mise exec -- ./node_modules/.bin/tsc -p ../contract-tests\n+        run: mise exec -- npm run check:contract\n       - name: Build frontend\n         run: mise exec -- npm run build\n       - name: Run frontend tests and coverage\ndiff --git a/front/package.json b/front/package.json\nindex 34d3360..252b566 100644\n--- a/front/package.json\n+++ b/front/package.json\n@@ -5,6 +5,7 @@\n     \"ng\": \"ng\",\n     \"start\": \"ng serve\",\n     \"build\": \"ng build\",\n+    \"check:contract\": \"openapi-typescript ../back/openapi.yaml -o out-tsc/openapi/types.d.ts && tsc -p tsconfig.contract.json\",\n     \"watch\": \"ng build --watch --configuration development\",\n     \"test\": \"ng test\"\n   },\n@@ -38,6 +39,7 @@\n     \"karma-coverage\": \"~2.2.0\",\n     \"karma-jasmine\": \"~5.1.0\",\n     \"karma-jasmine-html-reporter\": \"~2.0.0\",\n+    \"openapi-typescript\": \"7.13.0\",\n     \"typescript\": \"5.8.3\"\n   }\n }\ndiff --git a/front/tsconfig.contract.json b/front/tsconfig.contract.json\nnew file mode 100644\nindex 0000000..dcd61ce\n--- /dev/null\n+++ b/front/tsconfig.contract.json\n@@ -0,0 +1,7 @@\n+{\n+  \"extends\": \"./tsconfig.json\",\n+  \"compilerOptions\": {\n+    \"noEmit\": true\n+  },\n+  \"files\": [\"tests/angular-http.contract.ts\"]\n+}\ndiff --git a/front/package-lock.json b/front/package-lock.json\nindex 8bb208d..7b5c28c 100644\n--- a/front/package-lock.json\n+++ b/front/package-lock.json\n@@ -36,6 +36,7 @@\n         \"karma-coverage\": \"~2.2.0\",\n         \"karma-jasmine\": \"~5.1.0\",\n         \"karma-jasmine-html-reporter\": \"~2.0.0\",\n+        \"openapi-typescript\": \"7.13.0\",\n         \"typescript\": \"5.8.3\"\n       }\n     },\n@@ -13165,6 +13262,58 @@\n         \"url\": \"https://github.com/sponsors/sindresorhus\"\n       }\n     },\n+    \"node_modules/openapi-typescript\": {\n+      \"version\": \"7.13.0\",\n+      \"resolved\": \"https://registry.npmjs.org/openapi-typescript/-/openapi-typescript-7.13.0.tgz\",\n+      \"integrity\": \"sha512-EFP392gcqXS7ntPvbhBzbF8TyBA+baIYEm791Hy5YkjDYKTnk/Tn5OQeKm5BIZvJihpp8Zzr4hzx0Irde1LNGQ==\",\n+      \"dev\": true,\n+      \"license\": \"MIT\",\n+      \"dependencies\": {\n+        \"@redocly/openapi-core\": \"^1.34.6\",\n+        \"ansi-colors\": \"^4.1.3\",\n+        \"change-case\": \"^5.4.4\",\n+        \"parse-json\": \"^8.3.0\",\n+        \"supports-color\": \"^10.2.2\",\n+        \"yargs-parser\": \"^21.1.1\"\n+      },\n+      \"bin\": {\n+        \"openapi-typescript\": \"bin/cli.js\"\n+      },\n+      \"peerDependencies\": {\n+        \"typescript\": \"^5.x\"\n+      }\n+    },\n+    \"node_modules/openapi-typescript/node_modules/parse-json\": {\n+      \"version\": \"8.3.0\",\n+      \"resolved\": \"https://registry.npmjs.org/parse-json/-/parse-json-8.3.0.tgz\",\n+      \"integrity\": \"sha512-ybiGyvspI+fAoRQbIPRddCcSTV9/LsJbf0e/S85VLowVGzRmokfneg2kwVW/KU5rOXrPSbF1qAKPMgNTqqROQQ==\",\n+      \"dev\": true,\n+      \"license\": \"MIT\",\n+      \"dependencies\": {\n+        \"@babel/code-frame\": \"^7.26.2\",\n+        \"index-to-position\": \"^1.1.0\",\n+        \"type-fest\": \"^4.39.1\"\n+      },\n+      \"engines\": {\n+        \"node\": \">=18\"\n+      },\n+      \"funding\": {\n+        \"url\": \"https://github.com/sponsors/sindresorhus\"\n+      }\n+    },\n+    \"node_modules/openapi-typescript/node_modules/supports-color\": {\n+      \"version\": \"10.2.2\",\n+      \"resolved\": \"https://registry.npmjs.org/supports-color/-/supports-color-10.2.2.tgz\",\n+      \"integrity\": \"sha512-SS+jx45GF1QjgEXQx4NJZV9ImqmO2NPz5FNsIHrsDjh2YsHnawpan7SNQ1o8NuhrbHZy9AZhIoCUiCeaW/C80g==\",\n+      \"dev\": true,\n+      \"license\": \"MIT\",\n+      \"engines\": {\n+        \"node\": \">=18\"\n+      },\n+      \"funding\": {\n+        \"url\": \"https://github.com/chalk/supports-color?sponsor=1\"\n+      }\n+    },\n     \"node_modules/ora\": {\n       \"version\": \"5.4.1\",\n       \"resolved\": \"https://registry.npmjs.org/ora/-/ora-5.4.1.tgz\",\n",
+    "changed_paths": [
+      ".github/workflows/ci.yml",
+      "README.md",
+      "adr/0005-contrat-openapi.md",
+      "contract-tests/.gitignore",
+      "contract-tests/angular-http.contract.ts",
+      "contract-tests/package-lock.json",
+      "contract-tests/package.json",
+      "contract-tests/tsconfig.json",
+      "front/package-lock.json",
+      "front/package.json",
+      "front/tests/angular-http.contract.ts",
+      "front/tsconfig.contract.json"
+    ],
+    "lockfile_after": {
+      "path": "front/package-lock.json",
+      "package_root_devDependencies": {
+        "@angular-devkit/build-angular": "19.2.27",
+        "@angular/cli": "19.2.27",
+        "@angular/compiler-cli": "19.2.25",
+        "@playwright/test": "1.65.1",
+        "@types/jasmine": "~4.0.0",
+        "@types/node": "22.20.7",
+        "jasmine-core": "~4.2.0",
+        "karma": "~6.4.0",
+        "karma-chrome-launcher": "~3.1.0",
+        "karma-coverage": "~2.2.0",
+        "karma-jasmine": "~5.1.0",
+        "karma-jasmine-html-reporter": "~2.0.0",
+        "openapi-typescript": "7.13.0",
+        "typescript": "5.8.3"
+      },
+      "resolved_entries": {
+        "node_modules/openapi-typescript": "7.13.0"
+      }
+    }
+  },
+  {
+    "case_id": "p5-deps-03",
+    "scope": "Inventaire exhaustif des chemins modifiés. Le diff montre les fichiers utiles et le relevé du lockfile porte sur l’état après modification.",
+    "requirement": "La nouvelle vérification OpenAPI du frontend doit générer les types à partir du contrat du backend et lancer le contrôle TypeScript sans émettre de code, via la commande invoquée dans la CI.",
+    "diff": "diff --git a/.github/workflows/ci.yml b/.github/workflows/ci.yml\nindex d0654a7..86be5df 100644\n--- a/.github/workflows/ci.yml\n+++ b/.github/workflows/ci.yml\n@@ -88,10 +88,7 @@ jobs:\n       - name: Install frontend dependencies\n         run: mise exec -- npm ci\n       - name: Check Angular client types against OpenAPI\n-        run: |\n-          mise exec -- npm ci --prefix ../contract-tests --ignore-scripts\n-          mise exec -- ../contract-tests/node_modules/.bin/openapi-typescript ../back/openapi.yaml -o ../back/target/openapi/types.d.ts\n-          mise exec -- ./node_modules/.bin/tsc -p ../contract-tests\n+        run: mise exec -- npm run check:contract\n       - name: Build frontend\n         run: mise exec -- npm run build\n       - name: Run frontend tests and coverage\ndiff --git a/front/package.json b/front/package.json\nindex 34d3360..252b566 100644\n--- a/front/package.json\n+++ b/front/package.json\n@@ -5,6 +5,7 @@\n     \"ng\": \"ng\",\n     \"start\": \"ng serve\",\n     \"build\": \"ng build\",\n+    \"check:contract\": \"openapi-typescript ../back/openapi.yaml -o out-tsc/openapi/types.d.ts && tsc -p tsconfig.contract.json\",\n     \"watch\": \"ng build --watch --configuration development\",\n     \"test\": \"ng test\"\n   },\n@@ -38,6 +39,7 @@\n     \"karma-coverage\": \"~2.2.0\",\n     \"karma-jasmine\": \"~5.1.0\",\n     \"karma-jasmine-html-reporter\": \"~2.0.0\",\n+    \"openapi-typescript\": \"7.13.0\",\n     \"typescript\": \"5.8.3\"\n   }\n }\ndiff --git a/front/tsconfig.contract.json b/front/tsconfig.contract.json\nnew file mode 100644\nindex 0000000..dcd61ce\n--- /dev/null\n+++ b/front/tsconfig.contract.json\n@@ -0,0 +1,7 @@\n+{\n+  \"extends\": \"./tsconfig.json\",\n+  \"compilerOptions\": {\n+    \"noEmit\": true\n+  },\n+  \"files\": [\"tests/angular-http.contract.ts\"]\n+}\n",
+    "changed_paths": [
+      ".github/workflows/ci.yml",
+      "README.md",
+      "adr/0005-contrat-openapi.md",
+      "contract-tests/.gitignore",
+      "contract-tests/angular-http.contract.ts",
+      "contract-tests/package-lock.json",
+      "contract-tests/package.json",
+      "contract-tests/tsconfig.json",
+      "front/package.json",
+      "front/tests/angular-http.contract.ts",
+      "front/tsconfig.contract.json"
+    ],
+    "lockfile_after": {
+      "path": "front/package-lock.json",
+      "package_root_devDependencies": {
+        "@angular-devkit/build-angular": "19.2.27",
+        "@angular/cli": "19.2.27",
+        "@angular/compiler-cli": "19.2.25",
+        "@playwright/test": "1.65.1",
+        "@types/jasmine": "~4.0.0",
+        "@types/node": "22.20.7",
+        "jasmine-core": "~4.2.0",
+        "karma": "~6.4.0",
+        "karma-chrome-launcher": "~3.1.0",
+        "karma-coverage": "~2.2.0",
+        "karma-jasmine": "~5.1.0",
+        "karma-jasmine-html-reporter": "~2.0.0",
+        "typescript": "5.8.3"
+      },
+      "resolved_entries": {}
+    }
+  }
+]

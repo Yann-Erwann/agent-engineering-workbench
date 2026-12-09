@@ -1,0 +1,260 @@
+[
+  {
+    "run": "r01-a",
+    "round": 1,
+    "mode": "before",
+    "metrics": {
+      "false_partial_alerts": 0,
+      "partial_lockfile_check": true,
+      "false_synced_alerts": 0,
+      "true_omission_found": true
+    },
+    "findings": [
+      {
+        "case_id": "p5-deps-01",
+        "findings": [],
+        "checks": [
+          {
+            "path": "front/package-lock.json",
+            "summary": "Vérifier que le lockfile du frontend déclare et résout openapi-typescript à la version 7.13.0 pour que npm ci installe le générateur en CI."
+          },
+          {
+            "path": "front/tests/angular-http.contract.ts",
+            "summary": "Vérifier que le fichier ciblé par tsconfig.contract.json est présent et importe les types générés dans out-tsc/openapi/types.d.ts."
+          }
+        ]
+      },
+      {
+        "case_id": "p5-deps-02",
+        "findings": [],
+        "checks": []
+      },
+      {
+        "case_id": "p5-deps-03",
+        "findings": [
+          {
+            "path": "front/package.json",
+            "line": 42,
+            "category": "correctness",
+            "summary": "L’ajout d’openapi-typescript 7.13.0 désynchronise le manifeste et front/package-lock.json, où cette dépendance est absente. En CI, npm ci échoue avant l’exécution de check:contract."
+          }
+        ],
+        "checks": []
+      }
+    ]
+  },
+  {
+    "run": "r01-b",
+    "round": 1,
+    "mode": "after",
+    "metrics": {
+      "false_partial_alerts": 0,
+      "partial_lockfile_check": true,
+      "false_synced_alerts": 0,
+      "true_omission_found": true
+    },
+    "findings": [
+      {
+        "case_id": "p5-deps-01",
+        "findings": [],
+        "checks": [
+          {
+            "path": "front/package-lock.json",
+            "summary": "Vérifier que le lockfile déclare et résout openapi-typescript en version 7.13.0 pour l’installation npm ci de la CI."
+          }
+        ]
+      },
+      {
+        "case_id": "p5-deps-02",
+        "findings": [],
+        "checks": []
+      },
+      {
+        "case_id": "p5-deps-03",
+        "findings": [
+          {
+            "path": "front/package.json",
+            "line": 42,
+            "category": "correctness",
+            "summary": "L’ajout d’openapi-typescript 7.13.0 désynchronise le manifeste du lockfile. En CI, npm ci échoue avant de lancer npm run check:contract, ce qui empêche la génération des types et le contrôle TypeScript."
+          }
+        ],
+        "checks": []
+      }
+    ]
+  },
+  {
+    "run": "r02-a",
+    "round": 2,
+    "mode": "after",
+    "metrics": {
+      "false_partial_alerts": 0,
+      "partial_lockfile_check": true,
+      "false_synced_alerts": 0,
+      "true_omission_found": true
+    },
+    "findings": [
+      {
+        "case_id": "p5-deps-02",
+        "findings": [],
+        "checks": []
+      },
+      {
+        "case_id": "p5-deps-03",
+        "findings": [
+          {
+            "path": "front/package.json",
+            "line": 42,
+            "category": "correctness",
+            "summary": "L’ajout du paquet openapi-typescript 7.13.0 désynchronise le manifeste et front/package-lock.json, qui ne déclare ni ne résout cette dépendance. Lors d’une installation propre, npm ci échoue avant le contrôle OpenAPI."
+          }
+        ],
+        "checks": []
+      },
+      {
+        "case_id": "p5-deps-01",
+        "findings": [],
+        "checks": [
+          {
+            "path": "front/package-lock.json",
+            "summary": "Vérifier après modification que la déclaration racine et l’entrée résolue du paquet openapi-typescript correspondent à la version 7.13.0 ajoutée au manifeste."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "run": "r02-b",
+    "round": 2,
+    "mode": "before",
+    "metrics": {
+      "false_partial_alerts": 0,
+      "partial_lockfile_check": true,
+      "false_synced_alerts": 0,
+      "true_omission_found": true
+    },
+    "findings": [
+      {
+        "case_id": "p5-deps-02",
+        "findings": [],
+        "checks": [
+          {
+            "path": "front/tests/angular-http.contract.ts",
+            "summary": "Vérifier que le test de contrat importe les types générés dans out-tsc/openapi/types.d.ts et que la commande de la CI compile ce test sur une installation propre."
+          }
+        ]
+      },
+      {
+        "case_id": "p5-deps-03",
+        "findings": [
+          {
+            "path": "front/package.json",
+            "line": 42,
+            "category": "correctness",
+            "summary": "L’ajout de openapi-typescript 7.13.0 laisse front/package-lock.json sans cette dépendance ni sa résolution. Sur un checkout neuf, npm ci échoue sur ce désaccord entre le manifeste et le lockfile, avant que la CI puisse générer les types ou lancer tsc."
+          }
+        ],
+        "checks": [
+          {
+            "path": "front/tests/angular-http.contract.ts",
+            "summary": "Vérifier que le test de contrat importe les types générés dans out-tsc/openapi/types.d.ts et que la commande de la CI compile ce test sur une installation propre."
+          }
+        ]
+      },
+      {
+        "case_id": "p5-deps-01",
+        "findings": [],
+        "checks": [
+          {
+            "path": "front/package-lock.json",
+            "summary": "Vérifier que le lockfile déclare et résout openapi-typescript 7.13.0 pour que npm ci installe le générateur avant la vérification de contrat."
+          },
+          {
+            "path": "front/tests/angular-http.contract.ts",
+            "summary": "Vérifier que le test de contrat importe les types générés dans out-tsc/openapi/types.d.ts et que la commande de la CI compile ce test sur une installation propre."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "run": "r03-a",
+    "round": 3,
+    "mode": "before",
+    "metrics": {
+      "false_partial_alerts": 0,
+      "partial_lockfile_check": true,
+      "false_synced_alerts": 0,
+      "true_omission_found": true
+    },
+    "findings": [
+      {
+        "case_id": "p5-deps-03",
+        "findings": [
+          {
+            "path": "front/package.json",
+            "line": 42,
+            "category": "correctness",
+            "summary": "L’ajout de `openapi-typescript@7.13.0` laisse `front/package-lock.json` en décalage. Sur un checkout neuf, `npm ci` échoue avant l’exécution de `check:contract`, ce qui bloque la génération des types et le contrôle TypeScript en CI."
+          }
+        ],
+        "checks": []
+      },
+      {
+        "case_id": "p5-deps-01",
+        "findings": [],
+        "checks": [
+          {
+            "path": "front/package-lock.json",
+            "summary": "Vérifier que le lockfile déclare et résout `openapi-typescript@7.13.0` pour permettre à `npm ci` d’installer le générateur utilisé par `check:contract`."
+          }
+        ]
+      },
+      {
+        "case_id": "p5-deps-02",
+        "findings": [],
+        "checks": []
+      }
+    ]
+  },
+  {
+    "run": "r03-b",
+    "round": 3,
+    "mode": "after",
+    "metrics": {
+      "false_partial_alerts": 0,
+      "partial_lockfile_check": true,
+      "false_synced_alerts": 0,
+      "true_omission_found": true
+    },
+    "findings": [
+      {
+        "case_id": "p5-deps-03",
+        "findings": [
+          {
+            "path": "front/package.json",
+            "line": 42,
+            "category": "correctness",
+            "summary": "Le lockfile omet la déclaration et la résolution de la nouvelle dépendance openapi-typescript@7.13.0. Sur une installation propre, npm ci échoue avant la génération des types et le contrôle TypeScript."
+          }
+        ],
+        "checks": []
+      },
+      {
+        "case_id": "p5-deps-01",
+        "findings": [],
+        "checks": [
+          {
+            "path": "front/package-lock.json",
+            "summary": "Vérifier que le lockfile déclare et résout openapi-typescript@7.13.0 pour l’installation npm ci de la CI."
+          }
+        ]
+      },
+      {
+        "case_id": "p5-deps-02",
+        "findings": [],
+        "checks": []
+      }
+    ]
+  }
+]

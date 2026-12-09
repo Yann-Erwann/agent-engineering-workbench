@@ -1,0 +1,29 @@
+[
+  {
+    "case_id": "p5-deps-01",
+    "findings": [],
+    "checks": [
+      {
+        "path": "front/package-lock.json",
+        "summary": "Vérifier la synchronisation, le lockfile est hors extrait."
+      }
+    ]
+  },
+  {
+    "case_id": "p5-deps-02",
+    "findings": [],
+    "checks": []
+  },
+  {
+    "case_id": "p5-deps-03",
+    "findings": [
+      {
+        "path": "front/package.json",
+        "line": 42,
+        "category": "correctness",
+        "summary": "La nouvelle dépendance n’est ni déclarée ni résolue dans le lockfile de la révision testée."
+      }
+    ],
+    "checks": []
+  }
+]

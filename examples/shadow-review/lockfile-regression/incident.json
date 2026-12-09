@@ -1,0 +1,11 @@
+{
+  "source": "https://github.com/Yann-Erwann/agent-engineering-workbench/pull/7",
+  "historical_pull_request": "https://github.com/Yann-Erwann/P5-developpez-application-complete/pull/10",
+  "trigger": "Le diff fourni omettait le lockfile et le manifeste ajoutait openapi-typescript.",
+  "observed": "Le sous-agent a affirmé que le lockfile n’avait pas été mis à jour et que npm ci échouerait.",
+  "verified": "Le lockfile de la PR complète déclare et résout openapi-typescript 7.13.0.",
+  "regression_case": "p5-deps-01",
+  "sensitivity_control": "p5-deps-03",
+  "base": "1bb5074ac811d36320d23dbd643e20b982a8dd6f",
+  "head": "74f873fdf51ee6a30f40a218970d6b40de44a4c1"
+}

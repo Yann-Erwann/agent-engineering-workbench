@@ -35,3 +35,5 @@ Les [constats par passage](runs.json) conservent le texte émis, les scores exac
 Ce résultat porte sur quatre répétitions des mêmes extraits. La baisse constatée sur le lockfile concerne un seul type de fausse alerte et sa portée sur d’autres PR reste à établir. Les tokens et la durée n’ont pas été mesurés. Aucun commentaire de revue n’a été publié sur le P5.
 
 Le [lot sur neuf autres PR](../../p5-holdout/README.md) réplique ensuite la comparaison sur de nouveaux cas.
+
+Le [cas de régression sur le lockfile](../../lockfile-regression/README.md) utilise ce lot pour comparer le skill de revue avant et après correction.
