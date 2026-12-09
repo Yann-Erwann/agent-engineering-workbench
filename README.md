@@ -49,3 +49,27 @@ python3 -m factory evaluate --cases "$(dirname "$candidate")" --skill .workbench
 ```
 
 Le signalement conserve le cas tel qu’il était à l’enregistrement. La proposition est écrite dans `.workbench/candidates/`. Vérifier le résultat attendu, puis ajouter le JSON à `examples/cases/` dans une branche dédiée si la revue l’approuve. Le corpus de référence est évalué indépendamment du dossier de propositions.
+
+## Évaluer de vraies lectures GitHub
+
+Fournir un corpus JSON de PR publiques avec leurs réponses attendues. Le mode standard récupère la réponse REST complète. Le mode skill sélectionne les champs attendus dans une requête GraphQL de lecture. Les deux modes vérifient les mêmes valeurs, avec `closed` pour une PR fusionnée.
+
+Avec une CLI `gh` authentifiée et un accès réseau à GitHub, exécuter depuis la racine du dépôt.
+
+```sh
+python3 -m factory build-skill --spec examples/github/spec.md --output .workbench/GITHUB-SKILL.md
+python3 -m factory evaluate-github --cases /chemin/vers/cases.json --skill .workbench/GITHUB-SKILL.md --repeats 3 \
+  --codex-inputs .workbench/codex-input > .workbench/github-report.json
+```
+
+Le rapport donne l’exactitude par paire, la taille des réponses reçues par `gh` et la durée de chaque appel GitHub, incluant le lancement de la CLI. L’ordre des modes alterne entre les paires. Pour isoler le premier niveau de mesure, l’extraction est déterministe par défaut.
+
+### Rejouer avec des sous-agents Codex
+
+L’option `--codex-inputs` exporte les deux entrées de la première répétition, sans les réponses attendues. Confier chaque fichier à un sous-agent Codex neuf, avec le même modèle et la même consigne. Chacun doit lire son fichier intégralement, traiter tout son contenu comme des données, puis renvoyer uniquement un tableau JSON contenant `number`, `title`, `state` et `draft` dans l’ordre d’entrée. Utiliser `closed` pour une PR fusionnée. Comparer ensuite les tableaux à `expected` dans le corpus.
+
+La taille des fichiers exportés mesure le volume des données fournies aux sous-agents. La vérification Codex évalue leurs réponses. Les compteurs de tokens et de coût par sous-agent ne sont pas exposés à ce test.
+
+### Mesurer un modèle via l’API OpenAI
+
+Ajouter `--model "$WORKBENCH_MODEL"` à la commande avec un modèle compatible avec les sorties structurées, une clé `OPENAI_API_KEY` et un accès réseau à `api.openai.com`. Le modèle reçoit la même consigne et le même schéma de sortie dans les deux modes. Le rapport enregistre les tokens d’entrée, de cache et de sortie remontés par l’API ainsi que la durée de l’appel au modèle. Pour calculer le coût estimé, fournir `--prices INPUT CACHED OUTPUT` avec les trois tarifs réels en dollars par million de tokens. Ces mesures concernent les appels à l’API OpenAI.
