@@ -57,6 +57,47 @@ def _install_kit(args: argparse.Namespace) -> int:
     return 0
 
 
+def _dashboard(args: argparse.Namespace) -> int:
+    from .dashboard import serve_dashboard
+
+    serve_dashboard(args.workspace, args.host, args.port)
+    return 0
+
+
+def _dashboard_import(args: argparse.Namespace) -> int:
+    from .dashboard import import_report
+
+    report = json.loads(args.report.read_text(encoding="utf-8"))
+    print(import_report(args.workspace, report, args.campaign)["id"])
+    return 0
+
+
+def _dashboard_request(args: argparse.Namespace) -> int:
+    from .dashboard import get_campaign
+
+    campaign = get_campaign(args.workspace, args.campaign)
+    request = {
+        **campaign["request"], "campaign_id": campaign["id"],
+        "title": campaign["title"], "repeats": campaign["repeats"],
+    }
+    print(json.dumps(request, ensure_ascii=False, indent=2))
+    return 0
+
+
+def _dashboard_event(args: argparse.Namespace) -> int:
+    from .dashboard import record_dashboard_event
+
+    record_dashboard_event(args.workspace, args.campaign, args.phase, args.detail)
+    return 0
+
+
+def _dashboard_export(args: argparse.Namespace) -> int:
+    from .dashboard_bundle import export_dashboard
+
+    print(export_dashboard(args.workspace, args.output))
+    return 0
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Atelier d’évaluation de skills")
     commands = parser.add_subparsers(dest="command", required=True)
@@ -105,6 +146,34 @@ def main() -> int:
     install = commands.add_parser("install-kit", help="Installer les skills Codex dans un projet")
     install.add_argument("--target", type=Path, required=True, help="Dossier du projet")
     install.set_defaults(run=_install_kit)
+
+    dashboard = commands.add_parser("dashboard", help="Lancer le tableau de bord des campagnes")
+    dashboard.add_argument("--host", default="127.0.0.1")
+    dashboard.add_argument("--port", type=int, default=3000)
+    dashboard.set_defaults(run=_dashboard)
+
+    dashboard_import = commands.add_parser("dashboard-import", help="Importer un rapport de campagne")
+    dashboard_import.add_argument("--report", type=Path, required=True)
+    dashboard_import.add_argument("--campaign", help="Identifiant d’une demande existante")
+    dashboard_import.set_defaults(run=_dashboard_import)
+
+    dashboard_request = commands.add_parser("dashboard-request", help="Afficher une demande de campagne")
+    dashboard_request.add_argument("--campaign", required=True)
+    dashboard_request.set_defaults(run=_dashboard_request)
+
+    dashboard_event = commands.add_parser("dashboard-event", help="Journaliser une étape exécutée dans Codex")
+    dashboard_event.add_argument("--campaign", required=True)
+    dashboard_event.add_argument("--phase", choices=("prepare", "review", "evidence", "replay", "decision", "audit"),
+                                 required=True)
+    dashboard_event.add_argument("--detail", required=True)
+    dashboard_event.set_defaults(run=_dashboard_event)
+
+    dashboard_export = commands.add_parser("dashboard-export", help="Exporter un dashboard HTML autonome")
+    dashboard_export.add_argument("--output", type=Path, required=True)
+    dashboard_export.set_defaults(run=_dashboard_export)
+
+    for command in (dashboard, dashboard_import, dashboard_request, dashboard_event, dashboard_export):
+        command.add_argument("--workspace", type=Path, default=Path(".workbench/dashboard"))
 
     args = parser.parse_args()
     try:

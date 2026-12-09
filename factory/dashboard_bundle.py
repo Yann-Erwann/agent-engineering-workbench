@@ -1,0 +1,83 @@
+"""Export the dashboard and one workspace snapshot as a standalone HTML file."""
+
+import json
+from pathlib import Path
+from tempfile import NamedTemporaryFile
+from uuid import uuid4
+
+from .dashboard import get_campaign, get_workspace
+
+
+_ASSETS = Path(__file__).with_name("dashboard_ui")
+_STYLE_TAG = '<link rel="stylesheet" href="/styles.css">'
+_APP_TAG = '<script type="module" src="/app.js"></script>'
+_APP_IMPORT = 'import { renderCampaign } from "./details.js";'
+_DETAIL_EXPORT = "export function renderCampaign("
+
+
+def _literal(value: object) -> str:
+    # HTML parses script contents before JavaScript parses strings or JSON.
+    return (
+        json.dumps(value, ensure_ascii=False, separators=(",", ":"))
+        .replace("<", "\\u003c")
+        .replace("\u2028", "\\u2028")
+        .replace("\u2029", "\\u2029")
+    )
+
+
+def _asset(name: str) -> str:
+    return (_ASSETS / name).read_text(encoding="utf-8")
+
+
+def _render(snapshot: dict) -> str:
+    page = _asset("index.html")
+    stylesheet = _asset("styles.css")
+    local_script = _asset("local.js")
+    app = _asset("app.js")
+    details = _asset("details.js")
+    if (
+        page.count(_STYLE_TAG) != 1 or page.count(_APP_TAG) != 1 or page.count("</body>") != 1
+        or app.count(_APP_IMPORT) != 1 or details.count(_DETAIL_EXPORT) != 1
+    ):
+        raise ValueError("Le document du dashboard ne déclare pas les ressources attendues.")
+    if "</style" in stylesheet.lower() or any(
+        "</script" in source.lower() for source in (local_script, app, details)
+    ):
+        raise ValueError("Une ressource du dashboard ne peut pas être intégrée.")
+
+    scripts = f'''<script id="workbench-snapshot" type="application/json">{_literal(snapshot)}</script>
+  <script>{local_script}</script>
+  <script>
+    (() => {{
+      "use strict";
+      const renderCampaign = (() => {{
+        {details.replace(_DETAIL_EXPORT, "function renderCampaign(", 1)}
+        return renderCampaign;
+      }})();
+      {app.replace(_APP_IMPORT, "", 1)}
+    }})();
+  </script>'''
+    return (
+        page.replace(_STYLE_TAG, f"<style>\n{stylesheet}\n</style>", 1)
+        .replace(_APP_TAG, "", 1)
+        .replace("</body>", f"{scripts}\n</body>", 1)
+    )
+
+
+def export_dashboard(workspace: Path, output: Path) -> Path:
+    """Write a self-contained snapshot without copying campaign data into source files."""
+    campaigns = [get_campaign(workspace, row["id"]) for row in get_workspace(workspace)["campaigns"]]
+    page = _render({"id": uuid4().hex, "campaigns": campaigns})
+    output = output.absolute()
+    if output.is_symlink():
+        raise ValueError("La copie du dashboard doit être exportée dans un fichier ordinaire.")
+    output.parent.mkdir(parents=True, exist_ok=True)
+    handle = NamedTemporaryFile(mode="w", encoding="utf-8", dir=output.parent, delete=False)
+    staged = Path(handle.name)
+    try:
+        with handle:
+            handle.write(page)
+        staged.replace(output)
+    finally:
+        staged.unlink(missing_ok=True)
+    return output

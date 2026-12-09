@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Workbench · Shadow Review</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-view">Aller au contenu</a>
+  <div class="app-shell" id="app-shell">
+    <aside class="sidebar" id="sidebar" aria-label="Espace de travail">
+      <a class="brand" href="#/" aria-label="Workbench, vue d’ensemble">
+        <span class="brand-mark" aria-hidden="true">⌘</span>
+        <span class="brand-text"><strong>Workbench</strong><small>Shadow Review</small></span>
+      </a>
+      <nav class="sidebar-nav" aria-label="Navigation principale">
+        <span class="nav-group-label">ESPACE DE TRAVAIL</span>
+        <a class="nav-link" data-view="overview" href="#/"><span class="nav-icon" data-icon="overview" aria-hidden="true">▦</span><span class="nav-label">Vue d’ensemble</span></a>
+        <a class="nav-link" data-view="campaigns" href="#/campaigns"><span class="nav-icon" data-icon="campaigns" aria-hidden="true">▤</span><span class="nav-label">Campagnes</span></a>
+        <a class="nav-link" data-view="repositories" href="#/repositories"><span class="nav-icon" data-icon="repositories" aria-hidden="true">◇</span><span class="nav-label">Dépôts</span></a>
+        <span class="nav-group-label">QUALITÉ</span>
+        <a class="nav-link" data-view="evidence" href="#/evidence"><span class="nav-icon" data-icon="evidence" aria-hidden="true">⌕</span><span class="nav-label">Preuves</span></a>
+        <a class="nav-link" data-view="decisions" href="#/decisions"><span class="nav-icon" data-icon="decisions" aria-hidden="true">✓</span><span class="nav-label">Décisions</span></a>
+      </nav>
+      <div class="sidebar-footer">
+        <span class="workspace-indicator"><span class="workspace-dot" aria-hidden="true"></span>Espace local</span>
+        <small>Revues silencieuses avec Codex</small>
+      </div>
+    </aside>
+    <div class="main-shell">
+      <header class="topbar">
+        <div class="topbar-leading">
+          <button type="button" class="button button-quiet mobile-menu" id="mobile-menu" aria-label="Ouvrir la navigation" aria-controls="sidebar" aria-expanded="false">☰</button>
+          <nav class="breadcrumbs" id="breadcrumbs" aria-label="Fil d’Ariane"></nav>
+        </div>
+        <div class="topbar-actions">
+          <button type="button" id="open-import" class="button button-secondary"><span aria-hidden="true">↑</span><span>Importer</span></button>
+          <button type="button" id="open-new" class="button button-primary"><span aria-hidden="true">+</span><span>Nouvelle campagne</span></button>
+        </div>
+      </header>
+      <main class="view" id="main-view" tabindex="-1">
+        <p class="muted" role="status">Chargement de l’espace de travail…</p>
+      </main>
+    </div>
+  </div>
+
+  <dialog class="dialog" id="new-dialog" aria-labelledby="new-title">
+    <form id="new-form">
+      <header class="dialog-header">
+        <div><h2 id="new-title">Nouvelle campagne</h2><p class="muted">Fixez les révisions à analyser avec les agents Codex.</p></div>
+        <button type="button" class="button button-quiet" data-close="new-dialog" aria-label="Fermer">×</button>
+      </header>
+      <div class="dialog-body">
+        <label class="field">Nom de la campagne<input id="campaign-title" name="title" type="text" required maxlength="200" placeholder="Ex. Preuves manquantes sur les revues CI"></label>
+        <label class="field">Objectif<textarea name="objective" rows="2" maxlength="4000" placeholder="Ex. Vérifier si la récupération de preuves réduit les fausses alertes."></textarea></label>
+        <div class="form-grid">
+          <label class="field">Protocole<select name="mode">
+            <option value="code_mode_evidence">Code Mode · récupération de preuves</option>
+            <option value="autocorrect">Autocorrection · avant / après</option>
+          </select></label>
+          <label class="field">Répétitions par variante<input name="repeats" type="number" min="1" max="100" value="2" required></label>
+        </div>
+        <fieldset class="source-fieldset">
+          <legend>Pull requests</legend>
+          <div class="source-rows" id="source-rows"></div>
+          <button type="button" class="button button-secondary" id="add-source">+ Ajouter une PR</button>
+        </fieldset>
+        <p class="inline-error" id="new-error" role="alert" hidden></p>
+      </div>
+      <footer class="dialog-actions">
+        <button type="button" class="button button-secondary" data-close="new-dialog">Annuler</button>
+        <button type="submit" class="button button-primary">Préparer la campagne</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <dialog class="dialog" id="import-dialog" aria-labelledby="import-title">
+    <form id="import-form">
+      <header class="dialog-header">
+        <div><h2 id="import-title">Importer un rapport</h2><p class="muted">Chargez un résultat JSON généré par le kit Codex.</p></div>
+        <button type="button" class="button button-quiet" data-close="import-dialog" aria-label="Fermer">×</button>
+      </header>
+      <div class="dialog-body">
+        <label class="field">Fichier de rapport<input id="import-file" name="file" type="file" accept=".json,application/json" required></label>
+        <label class="field">Campagne de destination<select id="import-target" name="campaign_id"></select></label>
+        <p class="inline-error" id="import-error" role="alert" hidden></p>
+      </div>
+      <footer class="dialog-actions">
+        <button type="button" class="button button-secondary" data-close="import-dialog">Annuler</button>
+        <button type="submit" class="button button-primary">Importer le rapport</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <template id="source-template">
+    <div class="source-row">
+      <label class="field">Dépôt GitHub<input name="repository" type="text" placeholder="propriétaire/dépôt" autocomplete="off" spellcheck="false" required></label>
+      <label class="field">Nº PR<input name="pull_request" type="number" min="1" max="2147483647" inputmode="numeric" placeholder="42" required></label>
+      <label class="field">SHA complet<input name="sha" type="text" spellcheck="false" minlength="40" maxlength="40" placeholder="40 caractères hexadécimaux" required></label>
+      <button type="button" class="button button-quiet remove-source" aria-label="Retirer cette PR">×</button>
+    </div>
+  </template>
+  <p class="toast" id="toast" role="status" hidden></p>
+</body>
+</html>

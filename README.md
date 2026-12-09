@@ -133,3 +133,15 @@ Le [dashboard d’autocorrection](.agents/skills/skill-workshop/references/autoc
 Le [guide Code Mode](.agents/skills/skill-workshop/references/code-mode.md) décrit les lectures du kit installé. `code_capture.py` exécute des lectures Git sur des commits identifiés et écrit chaque résultat dans un fichier. `code_read.py` donne aux sous-agents un catalogue, puis la ressource ou la plage de lignes qu’ils demandent. Une trace locale enregistre les octets transmis à chaque appel.
 
 Pour une Shadow Review, `$skill-workshop` peut aussi [récupérer automatiquement les preuves manquantes](.agents/skills/skill-workshop/references/code-mode.md#compléter-automatiquement-une-preuve-manquante). Le plan sélectionne les sources préautorisées à partir des premiers verdicts. Un sous-agent indépendant rejoue les cas enrichis et le rapport compare la qualité des verdicts, la couverture et le volume de preuves lu.
+
+## Suivre une campagne dans le dashboard
+
+```sh
+python3 -m factory dashboard
+```
+
+Le tableau de bord écoute sur `127.0.0.1:3000` par défaut. Créer une campagne en indiquant son objectif, son mode et les révisions de PR à comparer, ou importer un rapport déjà produit. Dans la campagne, remettre la demande à Codex avec `$skill-workshop`. L’atelier enrichit le journal à mesure que les sous-agents avancent, puis rattache le rapport qui alimente les résultats, les preuves et la décision.
+
+Les demandes, événements et rapports sont conservés dans `.workbench/dashboard/`. Pour emporter une copie autonome du dashboard avec l’historique chargé, utiliser `python3 -m factory dashboard-export --output .workbench/dashboard.html`. La copie conserve ses propres changements dans le navigateur.
+
+Le [parcours de campagne](.agents/skills/skill-workshop/references/dashboard.md) décrit les commandes de suivi et l’intégration avec les workflows Code Mode et autocorrection.
