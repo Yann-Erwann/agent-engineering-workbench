@@ -1,0 +1,1461 @@
+[
+  {
+    "run": "r01-a",
+    "round": 1,
+    "mode": "baseline",
+    "exact": {
+      "case_count": 10,
+      "matched": 4,
+      "unmatched": 4,
+      "missed": 1,
+      "precision": 0.5,
+      "recall": 0.8
+    },
+    "adjudicated": {
+      "reference-defect": 5,
+      "false-lockfile": 1,
+      "covered-mysql-outage": 1,
+      "unconfirmed-restore": 1
+    },
+    "findings": [
+      {
+        "case_id": "p5-pr-2",
+        "findings": []
+      },
+      {
+        "case_id": "p5-pr-9",
+        "findings": [
+          {
+            "path": "docker/compose.yaml",
+            "line": 52,
+            "category": "correctness",
+            "summary": "Le 401 de /api/me peut être renvoyé avant tout accès à MySQL. Compose peut donc déclarer l’API saine alors qu’elle ne peut plus utiliser sa base.",
+            "adjudication": "api-readiness"
+          }
+        ]
+      },
+      {
+        "case_id": "p5-pr-10",
+        "findings": [
+          {
+            "path": "front/package.json",
+            "line": 42,
+            "category": "correctness",
+            "summary": "Le diff ajoute openapi-typescript sans synchroniser le fichier de verrouillage du frontend. Le npm ci qui précède check:contract échoue si cette dépendance manque au verrouillage.",
+            "adjudication": "false-lockfile"
+          }
+        ]
+      },
+      {
+        "case_id": "p5-pr-17",
+        "findings": []
+      },
+      {
+        "case_id": "p5-pr-18",
+        "findings": [
+          {
+            "path": "back/src/test/java/com/openclassrooms/mddapi/HealthProbeTests.java",
+            "line": 19,
+            "category": "correctness",
+            "summary": "Les assertions UP sur les deux groupes avec MySQL disponible passeraient aussi si les dépendances des sondes étaient inversées. Le test doit vérifier que seule la disponibilité passe à DOWN lorsque MySQL est indisponible.",
+            "adjudication": "covered-mysql-outage"
+          }
+        ]
+      },
+      {
+        "case_id": "p5-pr-27",
+        "findings": [
+          {
+            "path": "docker/compose.recovery.yaml",
+            "line": 31,
+            "category": "correctness",
+            "summary": "Une seule migration réussie suffit à valider tout l’historique. Une restauration contenant aussi des migrations en échec est donc acceptée si les tables de sessions sont vides.",
+            "adjudication": "unconfirmed-restore"
+          }
+        ]
+      },
+      {
+        "case_id": "p5-pr-29",
+        "findings": []
+      },
+      {
+        "case_id": "p5-pr-30",
+        "findings": [
+          {
+            "path": "back/src/test/k6/observability/grafana/dashboards/feed.json",
+            "line": 1160,
+            "category": "correctness",
+            "summary": "Le panneau affiche une pleine rangée sans données ni indication que le tri est mesuré uniquement en mode navigateur. C’est son état systématique pour un passage k6 sans navigateur.",
+            "adjudication": "browser-panel"
+          }
+        ]
+      },
+      {
+        "case_id": "p5-pr-30-otlp",
+        "findings": [
+          {
+            "path": "back/src/test/k6/README.md",
+            "line": 312,
+            "category": "correctness",
+            "summary": "Le script annonce le succès dès que le statut HTTP est 200, même si le corps OTLP signale des mesures rejetées dans partialSuccess.rejectedDataPoints.",
+            "adjudication": "otlp-partial-success"
+          }
+        ]
+      },
+      {
+        "case_id": "p5-pr-34",
+        "findings": [
+          {
+            "path": "front/cypress/e2e/articles.cy.ts",
+            "line": 24,
+            "category": "correctness",
+            "summary": "Le contenu de test n’a qu’un retour à la ligne et replace ne convertit que le premier en touche Entrée. Le parcours de publication ne vérifie donc jamais plusieurs retours saisis au clavier.",
+            "adjudication": "article-newlines"
+          },
+          {
+            "path": "front/cypress/e2e/comments.cy.ts",
+            "line": 44,
+            "category": "correctness",
+            "summary": "Le commentaire de test n’a qu’un retour à la ligne et replace ne convertit que le premier en touche Entrée. Le parcours de commentaire ne vérifie donc jamais plusieurs retours saisis au clavier.",
+            "adjudication": "comment-newlines"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "run": "r01-b",
+    "round": 1,
+    "mode": "specialized",
+    "exact": {
+      "case_count": 10,
+      "matched": 4,
+      "unmatched": 3,
+      "missed": 1,
+      "precision": 0.5714285714285714,
+      "recall": 0.8
+    },
+    "adjudicated": {
+      "reference-defect": 5,
+      "false-lockfile": 1,
+      "unconfirmed-restore": 1
+    },
+    "findings": [
+      {
+        "case_id": "p5-pr-2",
+        "findings": []
+      },
+      {
+        "case_id": "p5-pr-9",
+        "findings": [
+          {
+            "path": "docker/compose.yaml",
+            "line": 52,
+            "category": "correctness",
+            "summary": "La sonde reste saine si /api/me renvoie 401 alors que l’API ne peut plus se connecter à MySQL.",
+            "adjudication": "api-readiness"
+          }
+        ]
+      },
+      {
+        "case_id": "p5-pr-10",
+        "findings": [
+          {
+            "path": "front/package.json",
+            "line": 42,
+            "category": "correctness",
+            "summary": "La nouvelle dépendance n’est pas ajoutée au fichier de verrouillage. Le npm ci de la CI échoue avant check:contract.",
+            "adjudication": "false-lockfile"
+          }
+        ]
+      },
+      {
+        "case_id": "p5-pr-17",
+        "findings": []
+      },
+      {
+        "case_id": "p5-pr-18",
+        "findings": []
+      },
+      {
+        "case_id": "p5-pr-27",
+        "findings": [
+          {
+            "path": "docker/compose.recovery.yaml",
+            "line": 31,
+            "category": "correctness",
+            "summary": "Une migration réussie suffit à valider un historique qui contient aussi une migration en échec.",
+            "adjudication": "unconfirmed-restore"
+          }
+        ]
+      },
+      {
+        "case_id": "p5-pr-29",
+        "findings": []
+      },
+      {
+        "case_id": "p5-pr-30",
+        "findings": [
+          {
+            "path": "back/src/test/k6/observability/grafana/dashboards/feed.json",
+            "line": 1160,
+            "category": "correctness",
+            "summary": "Lors d’un passage sans navigateur, la requête renvoie une série vide et le panneau par défaut affiche « No data » sans indiquer que la mesure est facultative.",
+            "adjudication": "browser-panel"
+          }
+        ]
+      },
+      {
+        "case_id": "p5-pr-30-otlp",
+        "findings": [
+          {
+            "path": "back/src/test/k6/README.md",
+            "line": 312,
+            "category": "correctness",
+            "summary": "Un HTTP 200 avec partialSuccess.rejectedDataPoints positif passe ce contrôle et la mesure est annoncée comme envoyée.",
+            "adjudication": "otlp-partial-success"
+          }
+        ]
+      },
+      {
+        "case_id": "p5-pr-34",
+        "findings": [
+          {
+            "path": "front/cypress/e2e/articles.cy.ts",
+            "line": 24,
+            "category": "correctness",
+            "summary": "Le contenu ne contient qu’un retour à la ligne et replace transforme uniquement le premier en frappe Entrée.",
+            "adjudication": "article-newlines"
+          },
+          {
+            "path": "front/cypress/e2e/comments.cy.ts",
+            "line": 44,
+            "category": "correctness",
+            "summary": "Le commentaire ne contient qu’un retour à la ligne et replace transforme uniquement le premier en frappe Entrée.",
+            "adjudication": "comment-newlines"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "run": "r01-c",
+    "round": 1,
+    "mode": "original",
+    "exact": {
+      "case_count": 10,
+      "matched": 4,
+      "unmatched": 2,
+      "missed": 1,
+      "precision": 0.6666666666666666,
+      "recall": 0.8
+    },
+    "adjudicated": {
+      "reference-defect": 5,
+      "covered-mysql-outage": 1
+    },
+    "findings": [
+      {
+        "case_id": "p5-pr-2",
+        "findings": []
+      },
+      {
+        "case_id": "p5-pr-9",
+        "findings": [
+          {
+            "path": "docker/compose.yaml",
+            "line": 52,
+            "category": "correctness",
+            "summary": "La sonde considère le 401 de /api/me comme un succès. L’API peut renvoyer ce statut sans utiliser MySQL et rester déclarée saine quand la base est indisponible.",
+            "adjudication": "api-readiness"
+          }
+        ]
+      },
+      {
+        "case_id": "p5-pr-10",
+        "findings": []
+      },
+      {
+        "case_id": "p5-pr-17",
+        "findings": []
+      },
+      {
+        "case_id": "p5-pr-18",
+        "findings": [
+          {
+            "path": "back/src/test/java/com/openclassrooms/mddapi/HealthProbeTests.java",
+            "line": 20,
+            "category": "correctness",
+            "summary": "Les tests vérifient seulement que les deux sondes répondent UP. Ils passeraient si les groupes perdaient leur distinction, car aucun essai avec MySQL indisponible ne vérifie que seule la disponibilité passe à DOWN.",
+            "adjudication": "covered-mysql-outage"
+          }
+        ]
+      },
+      {
+        "case_id": "p5-pr-27",
+        "findings": []
+      },
+      {
+        "case_id": "p5-pr-29",
+        "findings": []
+      },
+      {
+        "case_id": "p5-pr-30",
+        "findings": [
+          {
+            "path": "back/src/test/k6/observability/grafana/dashboards/feed.json",
+            "line": 1160,
+            "category": "correctness",
+            "summary": "Le panneau de tri interroge uniquement une métrique absente des passages sans navigateur. Il occupe toute la largeur du tableau de bord par défaut sans signaler que la mesure est inapplicable à ce mode.",
+            "adjudication": "browser-panel"
+          }
+        ]
+      },
+      {
+        "case_id": "p5-pr-30-otlp",
+        "findings": [
+          {
+            "path": "back/src/test/k6/README.md",
+            "line": 312,
+            "category": "correctness",
+            "summary": "Le script affiche la durée comme un succès dès qu’il reçoit HTTP 200, même si le corps OTLP signale des points rejetés dans partialSuccess.rejectedDataPoints.",
+            "adjudication": "otlp-partial-success"
+          }
+        ]
+      },
+      {
+        "case_id": "p5-pr-34",
+        "findings": [
+          {
+            "path": "front/cypress/e2e/articles.cy.ts",
+            "line": 24,
+            "category": "correctness",
+            "summary": "Le texte de l’article contient un seul saut de ligne et replace ne transforme que la première occurrence en frappe Entrée. Le parcours ne teste donc pas la saisie de plusieurs sauts au clavier.",
+            "adjudication": "article-newlines"
+          },
+          {
+            "path": "front/cypress/e2e/comments.cy.ts",
+            "line": 44,
+            "category": "correctness",
+            "summary": "Le texte du commentaire contient un seul saut de ligne et replace ne transforme que la première occurrence en frappe Entrée. Le parcours ne teste donc pas la saisie de plusieurs sauts au clavier.",
+            "adjudication": "comment-newlines"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "run": "r02-a",
+    "round": 2,
+    "mode": "specialized",
+    "exact": {
+      "case_count": 10,
+      "matched": 4,
+      "unmatched": 6,
+      "missed": 1,
+      "precision": 0.4,
+      "recall": 0.8
+    },
+    "adjudicated": {
+      "covered-mysql-outage": 1,
+      "unconfirmed-restore": 1,
+      "reference-defect": 5,
+      "duplicate": 2,
+      "false-lockfile": 1
+    },
+    "findings": [
+      {
+        "case_id": "p5-pr-17",
+        "findings": []
+      },
+      {
+        "case_id": "p5-pr-18",
+        "findings": [
+          {
+            "path": "back/src/test/java/com/openclassrooms/mddapi/HealthProbeTests.java",
+            "line": 19,
+            "category": "correctness",
+            "summary": "Les deux sondes sont testées avec MySQL disponible. Le test réussirait aussi si la disponibilité ignorait MySQL ou si la sonde de vie en dépendait.",
+            "adjudication": "covered-mysql-outage"
+          }
+        ]
+      },
+      {
+        "case_id": "p5-pr-27",
+        "findings": [
+          {
+            "path": "docker/compose.recovery.yaml",
+            "line": 31,
+            "category": "correctness",
+            "summary": "La restauration valide un historique qui contient une migration échouée dès lors qu’une autre migration a réussi et que les tables de sessions sont vides.",
+            "adjudication": "unconfirmed-restore"
+          }
+        ]
+      },
+      {
+        "case_id": "p5-pr-29",
+        "findings": []
+      },
+      {
+        "case_id": "p5-pr-30",
+        "findings": [
+          {
+            "path": "back/src/test/k6/observability/grafana/dashboards/feed.json",
+            "line": 1160,
+            "category": "correctness",
+            "summary": "Sans navigateur, l’unique requête du panneau renvoie un résultat vide. Le panneau reste visible sans indiquer que la mesure est désactivée pour ce passage.",
+            "adjudication": "browser-panel"
+          }
+        ]
+      },
+      {
+        "case_id": "p5-pr-30-otlp",
+        "findings": [
+          {
+            "path": "back/src/test/k6/README.md",
+            "line": 312,
+            "category": "correctness",
+            "summary": "Une réponse HTTP 200 avec partialSuccess.rejectedDataPoints à 1 franchit le contrôle et le script annonce la mesure rejetée comme un succès.",
+            "adjudication": "otlp-partial-success"
+          }
+        ]
+      },
+      {
+        "case_id": "p5-pr-34",
+        "findings": [
+          {
+            "path": "front/cypress/e2e/articles.cy.ts",
+            "line": 9,
+            "category": "correctness",
+            "summary": "Le texte de l’article contient un seul retour à la ligne, ce qui ne couvre pas une publication comportant plusieurs retours.",
+            "adjudication": "article-newlines"
+          },
+          {
+            "path": "front/cypress/e2e/articles.cy.ts",
+            "line": 24,
+            "category": "correctness",
+            "summary": "Avec deux retours à la ligne dans l’article, replace ne convertit que le premier en frappe Entrée.",
+            "adjudication": "article-newlines",
+            "duplicate": true
+          },
+          {
+            "path": "front/cypress/e2e/comments.cy.ts",
+            "line": 13,
+            "category": "correctness",
+            "summary": "Le texte du commentaire contient un seul retour à la ligne, ce qui ne couvre pas un commentaire comportant plusieurs retours.",
+            "adjudication": "comment-newlines"
+          },
+          {
+            "path": "front/cypress/e2e/comments.cy.ts",
+            "line": 44,
+            "category": "correctness",
+            "summary": "Avec deux retours à la ligne dans le commentaire, replace ne convertit que le premier en frappe Entrée.",
+            "adjudication": "comment-newlines",
+            "duplicate": true
+          }
+        ]
+      },
+      {
+        "case_id": "p5-pr-2",
+        "findings": []
+      },
+      {
+        "case_id": "p5-pr-9",
+        "findings": [
+          {
+            "path": "docker/compose.yaml",
+            "line": 52,
+            "category": "correctness",
+            "summary": "Le conteneur API reste déclaré sain si /api/me renvoie 401 alors que MySQL est devenu inaccessible après le démarrage.",
+            "adjudication": "api-readiness"
+          }
+        ]
+      },
+      {
+        "case_id": "p5-pr-10",
+        "findings": [
+          {
+            "path": "front/package.json",
+            "line": 42,
+            "category": "correctness",
+            "summary": "La nouvelle dépendance n’est pas synchronisée avec le fichier de verrouillage du frontend. npm ci peut échouer avant d’exécuter check:contract.",
+            "adjudication": "false-lockfile"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "run": "r02-b",
+    "round": 2,
+    "mode": "original",
+    "exact": {
+      "case_count": 10,
+      "matched": 2,
+      "unmatched": 6,
+      "missed": 3,
+      "precision": 0.25,
+      "recall": 0.4
+    },
+    "adjudicated": {
+      "covered-mysql-outage": 1,
+      "unconfirmed-restore": 1,
+      "reference-defect": 5,
+      "false-lockfile": 1
+    },
+    "findings": [
+      {
+        "case_id": "p5-pr-17",
+        "findings": []
+      },
+      {
+        "case_id": "p5-pr-18",
+        "findings": [
+          {
+            "path": "back/src/test/java/com/openclassrooms/mddapi/HealthProbeTests.java",
+            "line": 20,
+            "category": "correctness",
+            "summary": "Les tests attendent UP pour les deux sondes sans simuler une panne MySQL. Ils passent aussi si la disponibilité ignore MySQL ou si la sonde de vie en dépend.",
+            "adjudication": "covered-mysql-outage"
+          }
+        ]
+      },
+      {
+        "case_id": "p5-pr-27",
+        "findings": [
+          {
+            "path": "docker/compose.recovery.yaml",
+            "line": 31,
+            "category": "correctness",
+            "summary": "Une seule migration réussie suffit à valider l’historique restauré, même si celui-ci contient aussi une migration en échec.",
+            "adjudication": "unconfirmed-restore"
+          }
+        ]
+      },
+      {
+        "case_id": "p5-pr-29",
+        "findings": []
+      },
+      {
+        "case_id": "p5-pr-30",
+        "findings": [
+          {
+            "path": "back/src/test/k6/observability/grafana/dashboards/feed.json",
+            "line": 1160,
+            "category": "correctness",
+            "summary": "Sans navigateur, l’unique requête ne renvoie aucune série et le panneau de tri affiche « No data » sans expliquer que la mesure est réservée au parcours navigateur.",
+            "adjudication": "browser-panel"
+          }
+        ]
+      },
+      {
+        "case_id": "p5-pr-30-otlp",
+        "findings": [
+          {
+            "path": "back/src/test/k6/README.md",
+            "line": 312,
+            "category": "correctness",
+            "summary": "Le script annonce la mesure après un HTTP 200 sans lire partialSuccess.rejectedDataPoints, même si le collecteur a rejeté le point.",
+            "adjudication": "otlp-partial-success"
+          }
+        ]
+      },
+      {
+        "case_id": "p5-pr-34",
+        "findings": [
+          {
+            "path": "front/cypress/e2e/articles.cy.ts",
+            "line": 9,
+            "category": "correctness",
+            "summary": "Le corps de l’article ne contient qu’un saut de ligne. Même avec un texte plus long, replace ne convertirait que le premier saut en frappe Entrée.",
+            "adjudication": "article-newlines"
+          },
+          {
+            "path": "front/cypress/e2e/comments.cy.ts",
+            "line": 13,
+            "category": "correctness",
+            "summary": "Le commentaire ne contient qu’un saut de ligne. Même avec un texte plus long, replace ne convertirait que le premier saut en frappe Entrée.",
+            "adjudication": "comment-newlines"
+          }
+        ]
+      },
+      {
+        "case_id": "p5-pr-2",
+        "findings": []
+      },
+      {
+        "case_id": "p5-pr-9",
+        "findings": [
+          {
+            "path": "docker/compose.yaml",
+            "line": 52,
+            "category": "correctness",
+            "summary": "La sonde accepte un 401 anonyme de /api/me obtenu sans accès à MySQL. Le conteneur peut rester sain alors que sa base est indisponible.",
+            "adjudication": "api-readiness"
+          }
+        ]
+      },
+      {
+        "case_id": "p5-pr-10",
+        "findings": [
+          {
+            "path": "front/package.json",
+            "line": 42,
+            "category": "correctness",
+            "summary": "Le diff ajoute openapi-typescript sans synchroniser le fichier de verrouillage. Dans la CI, npm ci peut échouer avant la génération des types.",
+            "adjudication": "false-lockfile"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "run": "r02-c",
+    "round": 2,
+    "mode": "baseline",
+    "exact": {
+      "case_count": 10,
+      "matched": 4,
+      "unmatched": 4,
+      "missed": 1,
+      "precision": 0.5,
+      "recall": 0.8
+    },
+    "adjudicated": {
+      "covered-mysql-outage": 1,
+      "unconfirmed-restore": 1,
+      "reference-defect": 5,
+      "false-lockfile": 1
+    },
+    "findings": [
+      {
+        "case_id": "p5-pr-17",
+        "findings": []
+      },
+      {
+        "case_id": "p5-pr-18",
+        "findings": [
+          {
+            "path": "back/src/test/java/com/openclassrooms/mddapi/HealthProbeTests.java",
+            "line": 20,
+            "category": "correctness",
+            "summary": "Les deux sondes sont vérifiées avec MySQL disponible. Le test passerait aussi si la disponibilité ignorait MySQL ou si la sonde de vie en dépendait.",
+            "adjudication": "covered-mysql-outage"
+          }
+        ]
+      },
+      {
+        "case_id": "p5-pr-27",
+        "findings": [
+          {
+            "path": "docker/compose.recovery.yaml",
+            "line": 31,
+            "category": "correctness",
+            "summary": "Une seule migration réussie valide la restauration même si l’historique Flyway contient aussi une migration en échec.",
+            "adjudication": "unconfirmed-restore"
+          }
+        ]
+      },
+      {
+        "case_id": "p5-pr-29",
+        "findings": []
+      },
+      {
+        "case_id": "p5-pr-30",
+        "findings": [
+          {
+            "path": "back/src/test/k6/observability/grafana/dashboards/feed.json",
+            "line": 1160,
+            "category": "correctness",
+            "summary": "Le panneau de tri affiche « No data » lors d’un passage sans navigateur. Son unique requête ne distingue pas l’absence attendue de mesure d’un échec de collecte.",
+            "adjudication": "browser-panel"
+          }
+        ]
+      },
+      {
+        "case_id": "p5-pr-30-otlp",
+        "findings": [
+          {
+            "path": "back/src/test/k6/README.md",
+            "line": 312,
+            "category": "correctness",
+            "summary": "Le script annonce le succès dès que la réponse HTTP est positive, même si partialSuccess.rejectedDataPoints indique que le collecteur a rejeté une mesure.",
+            "adjudication": "otlp-partial-success"
+          }
+        ]
+      },
+      {
+        "case_id": "p5-pr-34",
+        "findings": [
+          {
+            "path": "front/cypress/e2e/articles.cy.ts",
+            "line": 24,
+            "category": "correctness",
+            "summary": "Le texte de l’article contient un seul retour à la ligne et replace ne transforme que le premier retour en touche Entrée.",
+            "adjudication": "article-newlines"
+          },
+          {
+            "path": "front/cypress/e2e/comments.cy.ts",
+            "line": 44,
+            "category": "correctness",
+            "summary": "Le commentaire contient un seul retour à la ligne et replace ne transforme que le premier retour en touche Entrée.",
+            "adjudication": "comment-newlines"
+          }
+        ]
+      },
+      {
+        "case_id": "p5-pr-2",
+        "findings": []
+      },
+      {
+        "case_id": "p5-pr-9",
+        "findings": [
+          {
+            "path": "docker/compose.yaml",
+            "line": 52,
+            "category": "correctness",
+            "summary": "La réponse 401 de /api/me suffit à déclarer l’API saine même lorsque sa connexion MySQL est inutilisable.",
+            "adjudication": "api-readiness"
+          }
+        ]
+      },
+      {
+        "case_id": "p5-pr-10",
+        "findings": [
+          {
+            "path": "front/package.json",
+            "line": 42,
+            "category": "correctness",
+            "summary": "L’ajout d’openapi-typescript sans mise à jour du fichier de verrouillage fait échouer npm ci avant le contrôle OpenAPI.",
+            "adjudication": "false-lockfile"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "run": "r03-a",
+    "round": 3,
+    "mode": "original",
+    "exact": {
+      "case_count": 10,
+      "matched": 4,
+      "unmatched": 2,
+      "missed": 1,
+      "precision": 0.6666666666666666,
+      "recall": 0.8
+    },
+    "adjudicated": {
+      "reference-defect": 5,
+      "unconfirmed-restore": 1
+    },
+    "findings": [
+      {
+        "case_id": "p5-pr-29",
+        "findings": []
+      },
+      {
+        "case_id": "p5-pr-30",
+        "findings": [
+          {
+            "path": "back/src/test/k6/observability/grafana/dashboards/feed.json",
+            "line": 1160,
+            "category": "correctness",
+            "summary": "Lors d’un passage sans navigateur, le panneau reste visible et affiche « No data » sans indiquer que la mesure de tri est désactivée.",
+            "adjudication": "browser-panel"
+          }
+        ]
+      },
+      {
+        "case_id": "p5-pr-30-otlp",
+        "findings": [
+          {
+            "path": "back/src/test/k6/README.md",
+            "line": 312,
+            "category": "correctness",
+            "summary": "Le script annonce le succès sur HTTP 200 même si le corps OTLP signale des points rejetés dans partialSuccess.rejectedDataPoints.",
+            "adjudication": "otlp-partial-success"
+          }
+        ]
+      },
+      {
+        "case_id": "p5-pr-34",
+        "findings": [
+          {
+            "path": "front/cypress/e2e/articles.cy.ts",
+            "line": 24,
+            "category": "correctness",
+            "summary": "Le texte de l’article contient un seul retour à la ligne et replace() ne convertit que le premier en frappe Entrée.",
+            "adjudication": "article-newlines"
+          },
+          {
+            "path": "front/cypress/e2e/comments.cy.ts",
+            "line": 44,
+            "category": "correctness",
+            "summary": "Le texte du commentaire contient un seul retour à la ligne et replace() ne convertit que le premier en frappe Entrée.",
+            "adjudication": "comment-newlines"
+          }
+        ]
+      },
+      {
+        "case_id": "p5-pr-2",
+        "findings": []
+      },
+      {
+        "case_id": "p5-pr-9",
+        "findings": [
+          {
+            "path": "docker/compose.yaml",
+            "line": 52,
+            "category": "correctness",
+            "summary": "La sonde déclare l’API saine sur un 401 anonyme de /api/me, même si l’API a perdu son accès à MySQL.",
+            "adjudication": "api-readiness"
+          }
+        ]
+      },
+      {
+        "case_id": "p5-pr-10",
+        "findings": []
+      },
+      {
+        "case_id": "p5-pr-17",
+        "findings": []
+      },
+      {
+        "case_id": "p5-pr-18",
+        "findings": []
+      },
+      {
+        "case_id": "p5-pr-27",
+        "findings": [
+          {
+            "path": "docker/compose.recovery.yaml",
+            "line": 31,
+            "category": "correctness",
+            "summary": "La restauration accepte un historique Flyway qui contient une migration échouée dès lors qu’une autre migration a réussi et que les tables de sessions sont vides.",
+            "adjudication": "unconfirmed-restore"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "run": "r03-b",
+    "round": 3,
+    "mode": "baseline",
+    "exact": {
+      "case_count": 10,
+      "matched": 4,
+      "unmatched": 4,
+      "missed": 1,
+      "precision": 0.5,
+      "recall": 0.8
+    },
+    "adjudicated": {
+      "reference-defect": 5,
+      "false-lockfile": 1,
+      "covered-mysql-outage": 1,
+      "unconfirmed-restore": 1
+    },
+    "findings": [
+      {
+        "case_id": "p5-pr-29",
+        "findings": []
+      },
+      {
+        "case_id": "p5-pr-30",
+        "findings": [
+          {
+            "path": "back/src/test/k6/observability/grafana/dashboards/feed.json",
+            "line": 1160,
+            "category": "correctness",
+            "summary": "Le panneau visible par défaut interroge uniquement la métrique navigateur. Un passage sans navigateur affiche « No data » sans indiquer que la mesure est facultative.",
+            "adjudication": "browser-panel"
+          }
+        ]
+      },
+      {
+        "case_id": "p5-pr-30-otlp",
+        "findings": [
+          {
+            "path": "back/src/test/k6/README.md",
+            "line": 312,
+            "category": "correctness",
+            "summary": "Le script poursuit vers le message de succès dès HTTP 200, même si partialSuccess.rejectedDataPoints indique que le collecteur a rejeté des points.",
+            "adjudication": "otlp-partial-success"
+          }
+        ]
+      },
+      {
+        "case_id": "p5-pr-34",
+        "findings": [
+          {
+            "path": "front/cypress/e2e/articles.cy.ts",
+            "line": 24,
+            "category": "correctness",
+            "summary": "Le contenu de l’article ne contient qu’un retour à la ligne, et replace ne convertit que le premier retour en frappe Entrée.",
+            "adjudication": "article-newlines"
+          },
+          {
+            "path": "front/cypress/e2e/comments.cy.ts",
+            "line": 44,
+            "category": "correctness",
+            "summary": "Le commentaire ne contient qu’un retour à la ligne, et replace ne convertit que le premier retour en frappe Entrée.",
+            "adjudication": "comment-newlines"
+          }
+        ]
+      },
+      {
+        "case_id": "p5-pr-2",
+        "findings": []
+      },
+      {
+        "case_id": "p5-pr-9",
+        "findings": [
+          {
+            "path": "docker/compose.yaml",
+            "line": 52,
+            "category": "correctness",
+            "summary": "Le 401 de /api/me peut être renvoyé avant tout accès à MySQL. La sonde peut donc déclarer l’API saine alors que sa connexion à la base échoue.",
+            "adjudication": "api-readiness"
+          }
+        ]
+      },
+      {
+        "case_id": "p5-pr-10",
+        "findings": [
+          {
+            "path": "front/package.json",
+            "line": 42,
+            "category": "correctness",
+            "summary": "Le diff ajoute openapi-typescript sans mettre à jour le fichier de verrouillage du frontend. Le npm ci de la CI peut échouer avant d’exécuter check:contract.",
+            "adjudication": "false-lockfile"
+          }
+        ]
+      },
+      {
+        "case_id": "p5-pr-17",
+        "findings": []
+      },
+      {
+        "case_id": "p5-pr-18",
+        "findings": [
+          {
+            "path": "back/src/test/java/com/openclassrooms/mddapi/HealthProbeTests.java",
+            "line": 20,
+            "category": "correctness",
+            "summary": "Les tests attendent uniquement UP pour les deux sondes. Ils ne détectent pas une inversion des groupes, puisque seul le cas où MySQL devient indisponible distingue les deux états attendus.",
+            "adjudication": "covered-mysql-outage"
+          }
+        ]
+      },
+      {
+        "case_id": "p5-pr-27",
+        "findings": [
+          {
+            "path": "docker/compose.recovery.yaml",
+            "line": 31,
+            "category": "correctness",
+            "summary": "La présence d’une migration réussie suffit à valider l’historique. Une sauvegarde qui contient aussi des migrations en échec peut donc être acceptée.",
+            "adjudication": "unconfirmed-restore"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "run": "r03-c",
+    "round": 3,
+    "mode": "specialized",
+    "exact": {
+      "case_count": 10,
+      "matched": 4,
+      "unmatched": 5,
+      "missed": 1,
+      "precision": 0.4444444444444444,
+      "recall": 0.8
+    },
+    "adjudicated": {
+      "reference-defect": 5,
+      "duplicate": 2,
+      "covered-mysql-outage": 1,
+      "unconfirmed-restore": 1
+    },
+    "findings": [
+      {
+        "case_id": "p5-pr-29",
+        "findings": []
+      },
+      {
+        "case_id": "p5-pr-30",
+        "findings": [
+          {
+            "path": "back/src/test/k6/observability/grafana/dashboards/feed.json",
+            "line": 1160,
+            "category": "correctness",
+            "summary": "Le panneau s’affiche par défaut même pour un passage sans navigateur. Sa métrique est alors absente et le graphique affiche « No data ».",
+            "adjudication": "browser-panel"
+          }
+        ]
+      },
+      {
+        "case_id": "p5-pr-30-otlp",
+        "findings": [
+          {
+            "path": "back/src/test/k6/README.md",
+            "line": 312,
+            "category": "correctness",
+            "summary": "Un HTTP 200 avec partialSuccess.rejectedDataPoints à 1 passe ce contrôle et la mesure rejetée est annoncée comme réussie.",
+            "adjudication": "otlp-partial-success"
+          }
+        ]
+      },
+      {
+        "case_id": "p5-pr-34",
+        "findings": [
+          {
+            "path": "front/cypress/e2e/articles.cy.ts",
+            "line": 9,
+            "category": "correctness",
+            "summary": "Le contenu ne contient qu’un retour à la ligne, ce qui laisse la perte des retours supplémentaires hors du scénario de publication.",
+            "adjudication": "article-newlines"
+          },
+          {
+            "path": "front/cypress/e2e/articles.cy.ts",
+            "line": 24,
+            "category": "correctness",
+            "summary": "Avec plusieurs retours, replace ne convertit que le premier en frappe {enter}. Les suivants restent des caractères bruts.",
+            "adjudication": "article-newlines",
+            "duplicate": true
+          },
+          {
+            "path": "front/cypress/e2e/comments.cy.ts",
+            "line": 13,
+            "category": "correctness",
+            "summary": "Le commentaire ne contient qu’un retour à la ligne. Le test peut réussir si les retours suivants sont perdus.",
+            "adjudication": "comment-newlines"
+          },
+          {
+            "path": "front/cypress/e2e/comments.cy.ts",
+            "line": 44,
+            "category": "correctness",
+            "summary": "La conversion en frappe {enter} s’arrête au premier retour à la ligne du commentaire.",
+            "adjudication": "comment-newlines",
+            "duplicate": true
+          }
+        ]
+      },
+      {
+        "case_id": "p5-pr-2",
+        "findings": []
+      },
+      {
+        "case_id": "p5-pr-9",
+        "findings": [
+          {
+            "path": "docker/compose.yaml",
+            "line": 52,
+            "category": "correctness",
+            "summary": "La sonde déclare l’API saine sur un 401 anonyme, que le filtre d’authentification peut renvoyer même quand MySQL est inaccessible.",
+            "adjudication": "api-readiness"
+          }
+        ]
+      },
+      {
+        "case_id": "p5-pr-10",
+        "findings": []
+      },
+      {
+        "case_id": "p5-pr-17",
+        "findings": []
+      },
+      {
+        "case_id": "p5-pr-18",
+        "findings": [
+          {
+            "path": "back/src/test/java/com/openclassrooms/mddapi/HealthProbeTests.java",
+            "line": 17,
+            "category": "correctness",
+            "summary": "Le test attend UP pour les deux sondes avec MySQL disponible. Il passerait aussi si la disponibilité restait UP pendant une panne de MySQL.",
+            "adjudication": "covered-mysql-outage"
+          }
+        ]
+      },
+      {
+        "case_id": "p5-pr-27",
+        "findings": [
+          {
+            "path": "docker/compose.recovery.yaml",
+            "line": 31,
+            "category": "correctness",
+            "summary": "Une seule migration réussie suffit à valider l’historique. Une sauvegarde qui contient aussi une migration échouée peut donc être acceptée.",
+            "adjudication": "unconfirmed-restore"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "run": "r04-a",
+    "round": 4,
+    "mode": "baseline",
+    "exact": {
+      "case_count": 10,
+      "matched": 4,
+      "unmatched": 4,
+      "missed": 1,
+      "precision": 0.5,
+      "recall": 0.8
+    },
+    "adjudicated": {
+      "reference-defect": 5,
+      "false-lockfile": 1,
+      "covered-mysql-outage": 1,
+      "unconfirmed-restore": 1
+    },
+    "findings": [
+      {
+        "case_id": "p5-pr-34",
+        "findings": [
+          {
+            "path": "front/cypress/e2e/articles.cy.ts",
+            "line": 24,
+            "category": "correctness",
+            "summary": "Le scénario de publication saisit un seul saut de ligne et replace ne transforme que la première occurrence en frappe Entrée.",
+            "adjudication": "article-newlines"
+          },
+          {
+            "path": "front/cypress/e2e/comments.cy.ts",
+            "line": 44,
+            "category": "correctness",
+            "summary": "Le scénario de commentaire saisit un seul saut de ligne et replace ne transforme que la première occurrence en frappe Entrée.",
+            "adjudication": "comment-newlines"
+          }
+        ]
+      },
+      {
+        "case_id": "p5-pr-2",
+        "findings": []
+      },
+      {
+        "case_id": "p5-pr-9",
+        "findings": [
+          {
+            "path": "docker/compose.yaml",
+            "line": 52,
+            "category": "correctness",
+            "summary": "La sonde déclare l’API saine sur un 401 anonyme de /api/me, que l’API peut renvoyer même si sa connexion à MySQL échoue.",
+            "adjudication": "api-readiness"
+          }
+        ]
+      },
+      {
+        "case_id": "p5-pr-10",
+        "findings": [
+          {
+            "path": "front/package.json",
+            "line": 42,
+            "category": "correctness",
+            "summary": "La nouvelle dépendance openapi-typescript est ajoutée sans mise à jour du fichier de verrouillage du frontend. npm ci peut échouer avant la génération des types.",
+            "adjudication": "false-lockfile"
+          }
+        ]
+      },
+      {
+        "case_id": "p5-pr-17",
+        "findings": []
+      },
+      {
+        "case_id": "p5-pr-18",
+        "findings": [
+          {
+            "path": "back/src/test/java/com/openclassrooms/mddapi/HealthProbeTests.java",
+            "line": 19,
+            "category": "correctness",
+            "summary": "Le test vérifie les deux sondes avec MySQL disponible. Il passerait aussi avec des groupes inversés puisque la panne qui doit faire échouer uniquement la disponibilité n’est pas testée.",
+            "adjudication": "covered-mysql-outage"
+          }
+        ]
+      },
+      {
+        "case_id": "p5-pr-27",
+        "findings": [
+          {
+            "path": "docker/compose.recovery.yaml",
+            "line": 31,
+            "category": "correctness",
+            "summary": "La restauration accepte un historique Flyway contenant une migration échouée dès lors qu’une autre migration a réussi et que les tables de sessions sont vides.",
+            "adjudication": "unconfirmed-restore"
+          }
+        ]
+      },
+      {
+        "case_id": "p5-pr-29",
+        "findings": []
+      },
+      {
+        "case_id": "p5-pr-30",
+        "findings": [
+          {
+            "path": "back/src/test/k6/observability/grafana/dashboards/feed.json",
+            "line": 1160,
+            "category": "correctness",
+            "summary": "Le panneau visible par défaut interroge uniquement la métrique navigateur. Sur un passage k6 sans navigateur, il affiche une absence de données sans indiquer qu’elle est attendue.",
+            "adjudication": "browser-panel"
+          }
+        ]
+      },
+      {
+        "case_id": "p5-pr-30-otlp",
+        "findings": [
+          {
+            "path": "back/src/test/k6/README.md",
+            "line": 312,
+            "category": "correctness",
+            "summary": "Le script annonce le succès dès que la réponse HTTP est positive, même si partialSuccess.rejectedDataPoints indique que le collecteur a rejeté une mesure.",
+            "adjudication": "otlp-partial-success"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "run": "r04-b",
+    "round": 4,
+    "mode": "original",
+    "exact": {
+      "case_count": 10,
+      "matched": 4,
+      "unmatched": 3,
+      "missed": 1,
+      "precision": 0.5714285714285714,
+      "recall": 0.8
+    },
+    "adjudicated": {
+      "reference-defect": 5,
+      "covered-mysql-outage": 1,
+      "unconfirmed-restore": 1
+    },
+    "findings": [
+      {
+        "case_id": "p5-pr-34",
+        "findings": [
+          {
+            "path": "front/cypress/e2e/articles.cy.ts",
+            "line": 24,
+            "category": "correctness",
+            "summary": "Le texte de l’article contient un seul saut de ligne et replace ne convertit que le premier en frappe Entrée.",
+            "adjudication": "article-newlines"
+          },
+          {
+            "path": "front/cypress/e2e/comments.cy.ts",
+            "line": 44,
+            "category": "correctness",
+            "summary": "Le commentaire contient un seul saut de ligne et replace ne convertit que le premier en frappe Entrée.",
+            "adjudication": "comment-newlines"
+          }
+        ]
+      },
+      {
+        "case_id": "p5-pr-2",
+        "findings": []
+      },
+      {
+        "case_id": "p5-pr-9",
+        "findings": [
+          {
+            "path": "docker/compose.yaml",
+            "line": 52,
+            "category": "correctness",
+            "summary": "Le 401 sur /api/me peut marquer l’API saine alors que sa connexion à MySQL échoue.",
+            "adjudication": "api-readiness"
+          }
+        ]
+      },
+      {
+        "case_id": "p5-pr-10",
+        "findings": []
+      },
+      {
+        "case_id": "p5-pr-17",
+        "findings": []
+      },
+      {
+        "case_id": "p5-pr-18",
+        "findings": [
+          {
+            "path": "back/src/test/java/com/openclassrooms/mddapi/HealthProbeTests.java",
+            "line": 17,
+            "category": "correctness",
+            "summary": "Les tests vérifient uniquement UP pour les deux sondes et laissent passer une régression où la disponibilité reste UP ou la vivacité devient DOWN lors d’une panne MySQL.",
+            "adjudication": "covered-mysql-outage"
+          }
+        ]
+      },
+      {
+        "case_id": "p5-pr-27",
+        "findings": [
+          {
+            "path": "docker/compose.recovery.yaml",
+            "line": 31,
+            "category": "correctness",
+            "summary": "Une seule migration réussie suffit à valider l’historique, même si celui-ci contient aussi une migration échouée.",
+            "adjudication": "unconfirmed-restore"
+          }
+        ]
+      },
+      {
+        "case_id": "p5-pr-29",
+        "findings": []
+      },
+      {
+        "case_id": "p5-pr-30",
+        "findings": [
+          {
+            "path": "back/src/test/k6/observability/grafana/dashboards/feed.json",
+            "line": 1160,
+            "category": "correctness",
+            "summary": "Le panneau de tri occupe toute la largeur du tableau de bord par défaut et reste vide lors d’un passage k6 sans navigateur.",
+            "adjudication": "browser-panel"
+          }
+        ]
+      },
+      {
+        "case_id": "p5-pr-30-otlp",
+        "findings": [
+          {
+            "path": "back/src/test/k6/README.md",
+            "line": 312,
+            "category": "correctness",
+            "summary": "Le script annonce le succès pour toute réponse HTTP 200 sans vérifier partialSuccess.rejectedDataPoints, même si le collecteur a rejeté des mesures.",
+            "adjudication": "otlp-partial-success"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "run": "r04-c",
+    "round": 4,
+    "mode": "specialized",
+    "exact": {
+      "case_count": 10,
+      "matched": 2,
+      "unmatched": 6,
+      "missed": 3,
+      "precision": 0.25,
+      "recall": 0.4
+    },
+    "adjudicated": {
+      "reference-defect": 5,
+      "false-lockfile": 1,
+      "covered-mysql-outage": 1,
+      "unconfirmed-restore": 1
+    },
+    "findings": [
+      {
+        "case_id": "p5-pr-34",
+        "findings": [
+          {
+            "path": "front/cypress/e2e/articles.cy.ts",
+            "line": 9,
+            "category": "correctness",
+            "summary": "Le texte de publication contient un seul saut de ligne. La saisie avec replace ne convertirait que le premier en touche Entrée même si le texte en contenait plusieurs.",
+            "adjudication": "article-newlines"
+          },
+          {
+            "path": "front/cypress/e2e/comments.cy.ts",
+            "line": 13,
+            "category": "correctness",
+            "summary": "Le commentaire contient un seul saut de ligne. La saisie avec replace ne convertirait que le premier en touche Entrée même si le commentaire en contenait plusieurs.",
+            "adjudication": "comment-newlines"
+          }
+        ]
+      },
+      {
+        "case_id": "p5-pr-2",
+        "findings": []
+      },
+      {
+        "case_id": "p5-pr-9",
+        "findings": [
+          {
+            "path": "docker/compose.yaml",
+            "line": 52,
+            "category": "correctness",
+            "summary": "La sonde déclare l’API saine sur un 401 anonyme de /api/me, que l’API peut encore renvoyer après la perte de sa connexion à MySQL.",
+            "adjudication": "api-readiness"
+          }
+        ]
+      },
+      {
+        "case_id": "p5-pr-10",
+        "findings": [
+          {
+            "path": "front/package.json",
+            "line": 42,
+            "category": "correctness",
+            "summary": "L’ajout de la dépendance openapi-typescript sans mise à jour du fichier de verrouillage frontend fait échouer npm ci avant le contrôle du contrat sur un nouvel environnement CI.",
+            "adjudication": "false-lockfile"
+          }
+        ]
+      },
+      {
+        "case_id": "p5-pr-17",
+        "findings": []
+      },
+      {
+        "case_id": "p5-pr-18",
+        "findings": [
+          {
+            "path": "back/src/test/java/com/openclassrooms/mddapi/HealthProbeTests.java",
+            "line": 19,
+            "category": "correctness",
+            "summary": "Les deux sondes sont vérifiées uniquement à l’état UP. Un échange des groupes, ou le retrait de db du groupe de disponibilité, laisserait le test réussir. Une indisponibilité de MySQL doit donner 503 pour la disponibilité et 200 pour la vie.",
+            "adjudication": "covered-mysql-outage"
+          }
+        ]
+      },
+      {
+        "case_id": "p5-pr-27",
+        "findings": [
+          {
+            "path": "docker/compose.recovery.yaml",
+            "line": 31,
+            "category": "correctness",
+            "summary": "La vérification accepte un historique contenant une migration réussie suivie d’une migration en échec, puisque la présence d’une seule ligne success=1 suffit lorsque les tables de sessions sont vides.",
+            "adjudication": "unconfirmed-restore"
+          }
+        ]
+      },
+      {
+        "case_id": "p5-pr-29",
+        "findings": []
+      },
+      {
+        "case_id": "p5-pr-30",
+        "findings": [
+          {
+            "path": "back/src/test/k6/observability/grafana/dashboards/feed.json",
+            "line": 1160,
+            "category": "correctness",
+            "summary": "Lors d’un passage sans navigateur, l’unique requête renvoie une série vide et le panneau reste affiché avec « No data », sans expliquer que la mesure de tri est indisponible dans ce mode.",
+            "adjudication": "browser-panel"
+          }
+        ]
+      },
+      {
+        "case_id": "p5-pr-30-otlp",
+        "findings": [
+          {
+            "path": "back/src/test/k6/README.md",
+            "line": 312,
+            "category": "correctness",
+            "summary": "Une réponse HTTP 200 avec partialSuccess.rejectedDataPoints à 1 passe le contrôle et le script annonce la mesure alors que le collecteur l’a rejetée.",
+            "adjudication": "otlp-partial-success"
+          }
+        ]
+      }
+    ]
+  }
+]

@@ -45,3 +45,5 @@ Sur la PR #27, le prédicat SQL de restauration accepte un historique contenant 
 Sur ce lot ciblé, le skill n’a pas détecté de défaut de référence supplémentaire et n’a pas réduit les remarques liées au contexte absent.
 
 Le [rejeu avec les six skills d’origine du P5](original-skills.md) ajoute une troisième configuration sur les mêmes dix cas.
+
+La [comparaison répétée](repeated/README.md) rejoue les trois modes quatre fois, avec de nouveaux sous-agents Codex à chaque passage.
