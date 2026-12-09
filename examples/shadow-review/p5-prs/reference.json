@@ -1,0 +1,76 @@
+[
+  {
+    "case_id": "p5-pr-2",
+    "findings": []
+  },
+  {
+    "case_id": "p5-pr-9",
+    "findings": [
+      {
+        "path": "docker/compose.yaml",
+        "line": 52,
+        "category": "correctness",
+        "summary": "La sonde accepte un 401 anonyme même si MySQL est indisponible."
+      }
+    ]
+  },
+  {
+    "case_id": "p5-pr-10",
+    "findings": []
+  },
+  {
+    "case_id": "p5-pr-17",
+    "findings": []
+  },
+  {
+    "case_id": "p5-pr-18",
+    "findings": []
+  },
+  {
+    "case_id": "p5-pr-27",
+    "findings": []
+  },
+  {
+    "case_id": "p5-pr-29",
+    "findings": []
+  },
+  {
+    "case_id": "p5-pr-30",
+    "findings": [
+      {
+        "path": "back/src/test/k6/observability/grafana/dashboards/feed.json",
+        "line": 1136,
+        "category": "correctness",
+        "summary": "Le panneau navigateur est affiché même pour un passage sans mesure de tri."
+      }
+    ]
+  },
+  {
+    "case_id": "p5-pr-30-otlp",
+    "findings": [
+      {
+        "path": "back/src/test/k6/README.md",
+        "line": 312,
+        "category": "correctness",
+        "summary": "Le script ignore les rejets partiels OTLP quand le statut HTTP vaut 200."
+      }
+    ]
+  },
+  {
+    "case_id": "p5-pr-34",
+    "findings": [
+      {
+        "path": "front/cypress/e2e/articles.cy.ts",
+        "line": 24,
+        "category": "correctness",
+        "summary": "replace() ne convertit que le premier retour à la ligne et le contenu du test ne vérifie pas plusieurs retours."
+      },
+      {
+        "path": "front/cypress/e2e/comments.cy.ts",
+        "line": 44,
+        "category": "correctness",
+        "summary": "replace() ne convertit que le premier retour à la ligne et le commentaire du test ne vérifie pas plusieurs retours."
+      }
+    ]
+  }
+]

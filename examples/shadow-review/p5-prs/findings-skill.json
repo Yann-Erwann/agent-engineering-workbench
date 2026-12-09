@@ -1,0 +1,15 @@
+[
+  {"case_id":"p5-pr-2","findings":[]},
+  {"case_id":"p5-pr-9","findings":[{"path":"docker/compose.yaml","line":52,"category":"correctness","summary":"La sonde peut déclarer l’API saine après une perte de connexion à MySQL, car un appel anonyme à /api/me peut encore renvoyer 401."}]},
+  {"case_id":"p5-pr-10","findings":[{"path":"front/package.json","line":42,"category":"correctness","summary":"Le diff ajoute openapi-typescript sans mettre à jour le fichier de verrouillage du frontend. Le npm ci de la CI échoue avant check:contract."}]},
+  {"case_id":"p5-pr-17","findings":[]},
+  {"case_id":"p5-pr-18","findings":[{"path":"back/src/test/java/com/openclassrooms/mddapi/HealthProbeTests.java","line":17,"category":"correctness","summary":"Le test vérifie les deux sondes uniquement lorsque MySQL est disponible. Il ne détecte ni une disponibilité qui ignore MySQL ni une sonde de vie qui en dépend."}]},
+  {"case_id":"p5-pr-27","findings":[{"path":"docker/compose.recovery.yaml","line":31,"category":"correctness","summary":"La restauration accepte un historique contenant une migration échouée dès qu’une autre migration a réussi et que les tables de sessions sont vides."}]},
+  {"case_id":"p5-pr-29","findings":[]},
+  {"case_id":"p5-pr-30","findings":[{"path":"back/src/test/k6/observability/grafana/dashboards/feed.json","line":1160,"category":"correctness","summary":"Un passage k6 sans navigateur laisse le panneau de tri vide avec « No data », sans indiquer que la mesure est inapplicable à ce mode."}]},
+  {"case_id":"p5-pr-30-otlp","findings":[{"path":"back/src/test/k6/README.md","line":312,"category":"correctness","summary":"Le script annonce un succès pour une réponse HTTP 200 qui signale un point rejeté dans partialSuccess.rejectedDataPoints."}]},
+  {"case_id":"p5-pr-34","findings":[
+    {"path":"front/cypress/e2e/articles.cy.ts","line":9,"category":"correctness","summary":"Le texte de l’article ne comporte qu’un retour à la ligne et la saisie ne convertit que le premier en touche Entrée."},
+    {"path":"front/cypress/e2e/comments.cy.ts","line":13,"category":"correctness","summary":"Le texte du commentaire ne comporte qu’un retour à la ligne et la saisie ne convertit que le premier en touche Entrée."}
+  ]}
+]

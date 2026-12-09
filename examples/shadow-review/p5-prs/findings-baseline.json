@@ -1,0 +1,15 @@
+[
+  {"case_id":"p5-pr-2","findings":[]},
+  {"case_id":"p5-pr-9","findings":[{"path":"docker/compose.yaml","line":52,"category":"correctness","summary":"La sonde considère l’API saine dès que /api/me renvoie 401, même si MySQL est inaccessible. La réponse anonyme peut être produite avant tout accès à la base."}]},
+  {"case_id":"p5-pr-10","findings":[{"path":"front/package.json","line":42,"category":"correctness","summary":"La nouvelle dépendance n’est pas ajoutée au fichier de verrouillage. L’étape npm ci échoue avant le contrôle OpenAPI."}]},
+  {"case_id":"p5-pr-17","findings":[]},
+  {"case_id":"p5-pr-18","findings":[{"path":"back/src/test/java/com/openclassrooms/mddapi/HealthProbeTests.java","line":17,"category":"correctness","summary":"Le test vérifie uniquement que les deux sondes renvoient UP. Il ne détecte pas une inversion de la dépendance à MySQL, qui doit rendre readiness indisponible et laisser liveness à UP."}]},
+  {"case_id":"p5-pr-27","findings":[{"path":"docker/compose.recovery.yaml","line":31,"category":"correctness","summary":"Une seule migration réussie suffit à valider la restauration, même si l’historique contient aussi une migration en échec."}]},
+  {"case_id":"p5-pr-29","findings":[]},
+  {"case_id":"p5-pr-30","findings":[{"path":"back/src/test/k6/observability/grafana/dashboards/feed.json","line":1160,"category":"correctness","summary":"Le panneau de tri affiche une absence de données sans indiquer que la mesure est réservée aux passages avec navigateur."}]},
+  {"case_id":"p5-pr-30-otlp","findings":[{"path":"back/src/test/k6/README.md","line":312,"category":"correctness","summary":"Le script annonce le succès pour une réponse HTTP 200 même lorsque partialSuccess.rejectedDataPoints indique des points rejetés."}]},
+  {"case_id":"p5-pr-34","findings":[
+    {"path":"front/cypress/e2e/articles.cy.ts","line":24,"category":"correctness","summary":"Le parcours utilise un seul retour à la ligne et la saisie ne convertit que le premier retour en touche Entrée."},
+    {"path":"front/cypress/e2e/comments.cy.ts","line":44,"category":"correctness","summary":"Le parcours utilise un seul retour à la ligne et la saisie ne convertit que le premier retour en touche Entrée."}
+  ]}
+]

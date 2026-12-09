@@ -90,3 +90,5 @@ Le rapport rapproche les constats par cas, chemin, ligne et catégorie. Il disti
 Pour tester sur des PR réelles, conserver le diff exact vu par l’agent et établir la référence à partir des revues humaines et des corrections confirmées. La commande accepte cette référence via `--reference`.
 
 Le [lot historique du P5](examples/shadow-review/p5/README.md) fournit aussi deux diffs ayant introduit des défauts corrigés par la suite et un cas témoin. Les revues se rejouent avec la même commande.
+
+Le [lot étendu sur neuf PR du P5](examples/shadow-review/p5-prs/README.md) conserve les révisions d’origine, les constats Codex et les vérifications faites sur les diffs complets.

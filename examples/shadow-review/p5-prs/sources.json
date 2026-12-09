@@ -1,0 +1,117 @@
+[
+  {
+    "case_id": "p5-pr-2",
+    "pr": 2,
+    "base": "d823deab4fe9362610cd800f18dab0b5335a8cfb",
+    "head": "b5015b15591301bef45a385bea3d0ad7e13066dc",
+    "paths": [
+      "front/src/app/pages/topics/topics.component.html",
+      "front/src/app/pages/topics/topics.component.scss",
+      "front/src/styles/_foundations.scss",
+      "front/src/styles/styles.scss"
+    ],
+    "added_line_excerpt": []
+  },
+  {
+    "case_id": "p5-pr-9",
+    "pr": 9,
+    "base": "91b6e8f58cd6903ffe99aee42c5af3b2180fa15e",
+    "head": "b132cdfbc3bc20093ea3f56636d8f8dfc46325ff",
+    "paths": [
+      "docker/compose.yaml"
+    ],
+    "added_line_excerpt": []
+  },
+  {
+    "case_id": "p5-pr-10",
+    "pr": 10,
+    "base": "1bb5074ac811d36320d23dbd643e20b982a8dd6f",
+    "head": "74f873fdf51ee6a30f40a218970d6b40de44a4c1",
+    "paths": [
+      ".github/workflows/ci.yml",
+      "front/package.json",
+      "front/tsconfig.contract.json"
+    ],
+    "added_line_excerpt": []
+  },
+  {
+    "case_id": "p5-pr-17",
+    "pr": 17,
+    "base": "2f15ea473e1208d8f5bcc6cee27ce9df8bdf37ee",
+    "head": "e8ced53654de67164868f2543109af7e93b4f338",
+    "paths": [],
+    "added_line_excerpt": []
+  },
+  {
+    "case_id": "p5-pr-18",
+    "pr": 18,
+    "base": "a19666b54dd374e1b333877761e091a7b62694d1",
+    "head": "5cbd44d61693b20618a536e70dd1e755f76cdb56",
+    "paths": [
+      "back/src/main/resources/application.properties",
+      "back/src/test/java/com/openclassrooms/mddapi/HealthProbeTests.java"
+    ],
+    "added_line_excerpt": []
+  },
+  {
+    "case_id": "p5-pr-27",
+    "pr": 27,
+    "base": "056ef89a46535479aff7b21ac02e831c97589181",
+    "head": "afaa9e1aed0b74f98a97c061fbf8ad415c35197f",
+    "paths": [
+      "docker/compose.recovery.yaml"
+    ],
+    "added_line_excerpt": []
+  },
+  {
+    "case_id": "p5-pr-29",
+    "pr": 29,
+    "base": "60de51e9c3f467f406ef0d27aebcfbc3fb45e5b3",
+    "head": "04bc62b0116db684bb3a84527fd12d5611cb38e1",
+    "paths": [
+      ".github/workflows/feed-load.yml"
+    ],
+    "added_line_excerpt": []
+  },
+  {
+    "case_id": "p5-pr-30",
+    "pr": 30,
+    "base": "db020d11d0a3bc581e860118643f754fe1376394",
+    "head": "45fa0a7a4c4a03159034107388fc74442da57d8c",
+    "paths": [
+      "back/src/test/k6/observability/grafana/dashboards/feed.json"
+    ],
+    "added_line_excerpt": [
+      [
+        1134,
+        1165
+      ]
+    ]
+  },
+  {
+    "case_id": "p5-pr-30-otlp",
+    "pr": 30,
+    "base": "db020d11d0a3bc581e860118643f754fe1376394",
+    "head": "45fa0a7a4c4a03159034107388fc74442da57d8c",
+    "paths": [
+      "back/src/test/k6/README.md"
+    ],
+    "added_line_excerpt": [
+      [
+        300,
+        314
+      ]
+    ]
+  },
+  {
+    "case_id": "p5-pr-34",
+    "pr": 34,
+    "base": "9cd75b88f691cd131a4ab38d0ff13c130b9b3d87",
+    "head": "b2935d2453a6d3012d8a3a0b42d790cbdf0128fb",
+    "paths": [
+      "front/cypress/e2e/articles.cy.ts",
+      "front/cypress/e2e/comments.cy.ts"
+    ],
+    "added_line_excerpt": []
+  }
+]
