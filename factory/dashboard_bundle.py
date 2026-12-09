@@ -5,6 +5,8 @@ from pathlib import Path
 from tempfile import NamedTemporaryFile
 from uuid import uuid4
 
+from .dashboard_privacy import require_private_paths
+
 _ASSETS = Path(__file__).with_name("dashboard_ui")
 _STYLE_TAG = '<link rel="stylesheet" href="/styles.css">'
 _APP_TAG = '<script type="module" src="/app.js"></script>'
@@ -72,16 +74,18 @@ def export_dashboard(workspace: Path, output: Path) -> Path:
     """Write a self-contained snapshot without copying campaign data into source files."""
     from .dashboard import get_campaign, get_workspace
 
-    campaigns = [get_campaign(workspace, row["id"]) for row in get_workspace(workspace)["campaigns"]]
-    page = render_dashboard({"id": uuid4().hex, "campaigns": campaigns})
     output = output.absolute()
     if output.is_symlink():
         raise ValueError("La copie du dashboard doit être exportée dans un fichier ordinaire.")
+    require_private_paths(output)
+    campaigns = [get_campaign(workspace, row["id"]) for row in get_workspace(workspace)["campaigns"]]
+    page = render_dashboard({"id": uuid4().hex, "campaigns": campaigns})
     output.parent.mkdir(parents=True, exist_ok=True)
     handle = NamedTemporaryFile(mode="w", encoding="utf-8", dir=output.parent, delete=False)
     staged = Path(handle.name)
     try:
         with handle:
+            require_private_paths(staged)
             handle.write(page)
         staged.replace(output)
     finally:

@@ -1,4 +1,5 @@
 import json
+import subprocess
 import unittest
 from http.client import HTTPResponse
 from io import BytesIO
@@ -64,6 +65,17 @@ class DashboardTests(unittest.TestCase):
         self.directory = TemporaryDirectory()
         self.addCleanup(self.directory.cleanup)
         self.workspace = Path(self.directory.name) / "dashboard"
+
+    def make_repository(self, ignore=".workbench/\n"):
+        repository = Path(self.directory.name) / "repository"
+        repository.mkdir()
+        subprocess.run(["git", "init", "-q", str(repository)], check=True)
+        (repository / ".gitignore").write_text(ignore, encoding="utf-8")
+        # A contributor's global ignore rules must not affect these fixtures.
+        ignore_file = repository / ".git" / "test-excludes"
+        ignore_file.touch()
+        subprocess.run(["git", "-C", str(repository), "config", "core.excludesFile", str(ignore_file)], check=True)
+        return repository
 
     def call_http(self, path, body=None):
         server = SimpleNamespace(workspace=self.workspace, local_only=True)
@@ -207,6 +219,65 @@ class DashboardTests(unittest.TestCase):
         self.assertIn("id", snapshot)
         self.assertEqual(len(snapshot["campaigns"]), 1)
         self.assertEqual(snapshot["campaigns"][0]["report"], report)
+
+    def test_dashboard_refuses_writes_to_unignored_git_paths(self):
+        repository = self.make_repository()
+        visible_workspace = repository / "dashboard"
+        with self.assertRaises(ValueError):
+            create_campaign(visible_workspace, _request())
+        self.assertFalse((visible_workspace / "campaigns.sqlite3").exists())
+
+        import_report(self.workspace, _report())
+        visible_output = repository / "preview" / "index.html"
+        with self.assertRaises(ValueError):
+            export_dashboard(self.workspace, visible_output)
+        self.assertFalse(visible_output.exists())
+
+    def test_dashboard_can_write_to_ignored_git_paths(self):
+        private = self.make_repository() / ".workbench"
+        workspace = private / "dashboard"
+        report = _report()
+        campaign = import_report(workspace, report)
+        self.assertEqual(get_campaign(workspace, campaign["id"])["report"], report)
+        output = private / "preview" / "index.html"
+        self.assertEqual(export_dashboard(workspace, output), output)
+        self.assertTrue(output.is_file())
+
+    def test_dashboard_refuses_tracked_files_even_under_an_ignored_directory(self):
+        repository = self.make_repository()
+        workspace = repository / ".workbench" / "dashboard"
+        create_campaign(workspace, _request())
+        database = workspace / "campaigns.sqlite3"
+        output = export_dashboard(workspace, repository / ".workbench" / "index.html")
+        subprocess.run(
+            ["git", "-C", str(repository), "add", "-f", "--", str(database), str(output)],
+            check=True,
+        )
+        original_database = database.read_bytes()
+        original_export = output.read_bytes()
+
+        with self.assertRaises(ValueError):
+            create_campaign(workspace, _request())
+        with self.assertRaises(ValueError):
+            export_dashboard(self.workspace, output)
+
+        self.assertEqual(database.read_bytes(), original_database)
+        self.assertEqual(output.read_bytes(), original_export)
+
+    def test_dashboard_requires_git_ignore_rule_to_cover_sqlite_sidecars(self):
+        repository = self.make_repository("campaigns.sqlite3\n")
+        workspace = repository / "dashboard"
+        with self.assertRaises(ValueError):
+            import_report(workspace, _report())
+        self.assertFalse((workspace / "campaigns.sqlite3").exists())
+
+    def test_dashboard_requires_git_ignore_rule_to_cover_export_staging(self):
+        repository = self.make_repository("index.html\n")
+        import_report(self.workspace, _report())
+        children = set(repository.iterdir())
+        with self.assertRaises(ValueError):
+            export_dashboard(self.workspace, repository / "index.html")
+        self.assertEqual(set(repository.iterdir()), children)
 
 
 if __name__ == "__main__":

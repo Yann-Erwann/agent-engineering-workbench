@@ -144,6 +144,6 @@ Le tableau de bord écoute sur `127.0.0.1:3000` par défaut. Créer une campagne
 
 Le serveur fournit le dashboard à la racine et sous `/index.html`. Dans Codex Cloud, le suivi en direct passe par un aperçu HTTP configuré sur le port du serveur.
 
-Les demandes, événements et rapports sont conservés dans `.workbench/dashboard/`. Pour ouvrir un aperçu de fichier avec l’historique chargé, générer un `index.html` autonome avec `python3 -m factory dashboard-export --output .workbench/preview/index.html`. La copie embarque les styles et les scripts, et conserve ses propres changements dans le navigateur.
+Les demandes, événements et rapports sont conservés dans `.workbench/dashboard/`, un dossier ignoré par Git. La base du dashboard et les exports autonomes s’écrivent hors du dépôt ou dans un emplacement ignoré. Pour ouvrir un aperçu local avec l’historique chargé, générer un `index.html` avec `python3 -m factory dashboard-export --output .workbench/preview/index.html`. La copie embarque les campagnes, les styles et les scripts, et conserve ses propres changements dans le navigateur.
 
 Le [parcours de campagne](.agents/skills/skill-workshop/references/dashboard.md) décrit les commandes de suivi et l’intégration avec les workflows Code Mode et autocorrection.

@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import os
 import re
 import socket
 import sqlite3
@@ -13,6 +14,7 @@ from urllib.parse import urlsplit
 from uuid import uuid4
 
 from .dashboard_bundle import render_dashboard
+from .dashboard_privacy import require_private_paths
 
 
 _ASSETS = Path(__file__).with_name("dashboard_ui")
@@ -110,10 +112,17 @@ def _repository_names(pins: list[dict]) -> list[str]:
 
 @contextmanager
 def _store(workspace: Path, *, write: bool = False):
-    workspace.mkdir(parents=True, exist_ok=True)
     path = workspace / "campaigns.sqlite3"
     if path.is_symlink():
         raise ValueError("Le fichier de campagnes doit appartenir à l’espace du dashboard.")
+    require_private_paths(path, f"{path.name}-journal", f"{path.name}-wal", f"{path.name}-shm")
+    workspace.mkdir(parents=True, exist_ok=True)
+    try:
+        descriptor = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
+    except FileExistsError:
+        pass
+    else:
+        os.close(descriptor)
     db = sqlite3.connect(path)
     try:
         with db:
