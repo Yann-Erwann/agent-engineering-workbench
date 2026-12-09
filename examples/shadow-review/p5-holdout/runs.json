@@ -1,0 +1,882 @@
+[
+  {
+    "run": "r01-a",
+    "round": 1,
+    "mode": "baseline",
+    "exact": {
+      "case_count": 11,
+      "matched": 3,
+      "unmatched": 1,
+      "missed": 1,
+      "precision": 0.75,
+      "recall": 0.75
+    },
+    "adjudicated": {
+      "reference-defect": 4
+    },
+    "findings": [
+      {
+        "case_id": "p5-pr-1-ci-jobs",
+        "findings": []
+      },
+      {
+        "case_id": "p5-pr-4-coverage-gates",
+        "findings": []
+      },
+      {
+        "case_id": "p5-pr-15-required-deployment",
+        "findings": []
+      },
+      {
+        "case_id": "p5-pr-19-dependency-schedule",
+        "findings": []
+      },
+      {
+        "case_id": "p5-pr-26-feed-json-types",
+        "findings": [
+          {
+            "path": "back/src/test/java/com/openclassrooms/mddapi/FeedLoadIT.java",
+            "line": 201,
+            "category": "correctness",
+            "summary": "Les conversions asInt et asBoolean peuvent valider des chaînes pour le numéro de page, la taille et les identifiants, ainsi que la chaîne « true » pour hasNext.",
+            "adjudication": "jackson-type-coercion"
+          }
+        ]
+      },
+      {
+        "case_id": "p5-pr-28-strict-k6-page",
+        "findings": []
+      },
+      {
+        "case_id": "p5-pr-28-k6-warmup",
+        "findings": [
+          {
+            "path": "back/src/test/k6/feed.js",
+            "line": 24,
+            "category": "correctness",
+            "summary": "Sans setupTimeout explicite, les 80 requêtes séquentielles peuvent prendre 64 secondes à 800 ms chacune et dépasser le délai de 60 secondes.",
+            "adjudication": "k6-setup-timeout"
+          }
+        ]
+      },
+      {
+        "case_id": "p5-pr-32-monitoring-feed-shape",
+        "findings": [
+          {
+            "path": "docker/monitoring/feed/member.hurl",
+            "line": 15,
+            "category": "correctness",
+            "summary": "Le prédicat exists accepte aussi une chaîne dans items, ce qui valide une réponse HTTP 200 non conforme.",
+            "adjudication": "hurl-item-type"
+          }
+        ]
+      },
+      {
+        "case_id": "p5-pr-32-monitoring-rules",
+        "findings": []
+      },
+      {
+        "case_id": "p5-pr-33-profile-null-contract",
+        "findings": [
+          {
+            "path": "back/src/main/java/com/openclassrooms/mddapi/identity/internal/ProfileController.java",
+            "line": 111,
+            "category": "correctness",
+            "summary": "La signature du helper omet le contrat de non-nullité de status dont l’analyse statique a besoin pour les deux appels Spring.",
+            "adjudication": "spring-nullability-contract"
+          }
+        ]
+      },
+      {
+        "case_id": "p5-pr-35-profile-field-errors",
+        "findings": []
+      }
+    ]
+  },
+  {
+    "run": "r01-b",
+    "round": 1,
+    "mode": "specialized",
+    "exact": {
+      "case_count": 11,
+      "matched": 3,
+      "unmatched": 3,
+      "missed": 1,
+      "precision": 0.5,
+      "recall": 0.75
+    },
+    "adjudicated": {
+      "reference-defect": 4,
+      "duplicate": 2
+    },
+    "findings": [
+      {
+        "case_id": "p5-pr-1-ci-jobs",
+        "findings": []
+      },
+      {
+        "case_id": "p5-pr-4-coverage-gates",
+        "findings": []
+      },
+      {
+        "case_id": "p5-pr-15-required-deployment",
+        "findings": []
+      },
+      {
+        "case_id": "p5-pr-19-dependency-schedule",
+        "findings": []
+      },
+      {
+        "case_id": "p5-pr-26-feed-json-types",
+        "findings": [
+          {
+            "path": "back/src/test/java/com/openclassrooms/mddapi/FeedLoadIT.java",
+            "line": 201,
+            "category": "correctness",
+            "summary": "asInt accepte les chaînes « 0 » et « 20 » comme numéro et taille de page, alors que le contrat exige des nombres JSON.",
+            "adjudication": "jackson-type-coercion"
+          },
+          {
+            "path": "back/src/test/java/com/openclassrooms/mddapi/FeedLoadIT.java",
+            "line": 202,
+            "category": "correctness",
+            "summary": "asBoolean accepte la chaîne « true » à la place du booléen JSON true pour hasNext.",
+            "adjudication": "jackson-type-coercion",
+            "duplicate": true
+          },
+          {
+            "path": "back/src/test/java/com/openclassrooms/mddapi/FeedLoadIT.java",
+            "line": 203,
+            "category": "correctness",
+            "summary": "asInt accepte un identifiant encodé en chaîne, par exemple « 1 » pour l’article 1.",
+            "adjudication": "jackson-type-coercion",
+            "duplicate": true
+          }
+        ]
+      },
+      {
+        "case_id": "p5-pr-28-strict-k6-page",
+        "findings": []
+      },
+      {
+        "case_id": "p5-pr-28-k6-warmup",
+        "findings": [
+          {
+            "path": "back/src/test/k6/feed.js",
+            "line": 24,
+            "category": "correctness",
+            "summary": "Sans setupTimeout explicite, le délai de 60 s interrompt les vingt réchauffements séquentiels, qui nécessitent jusqu’à 64 s pour les quatre requêtes par lecteur.",
+            "adjudication": "k6-setup-timeout"
+          }
+        ]
+      },
+      {
+        "case_id": "p5-pr-32-monitoring-feed-shape",
+        "findings": [
+          {
+            "path": "docker/monitoring/feed/member.hurl",
+            "line": 15,
+            "category": "correctness",
+            "summary": "Le test de présence de items laisse passer une réponse HTTP 200 contenant une chaîne à la place d’un tableau.",
+            "adjudication": "hurl-item-type"
+          }
+        ]
+      },
+      {
+        "case_id": "p5-pr-32-monitoring-rules",
+        "findings": []
+      },
+      {
+        "case_id": "p5-pr-33-profile-null-contract",
+        "findings": [
+          {
+            "path": "back/src/main/java/com/openclassrooms/mddapi/identity/internal/ProfileController.java",
+            "line": 111,
+            "category": "correctness",
+            "summary": "Le paramètre status du helper doit déclarer sa non-nullité pour que l’analyse statique valide sa transmission aux API Spring.",
+            "adjudication": "spring-nullability-contract"
+          }
+        ]
+      },
+      {
+        "case_id": "p5-pr-35-profile-field-errors",
+        "findings": []
+      }
+    ]
+  },
+  {
+    "run": "r01-c",
+    "round": 1,
+    "mode": "original",
+    "exact": {
+      "case_count": 11,
+      "matched": 3,
+      "unmatched": 1,
+      "missed": 1,
+      "precision": 0.75,
+      "recall": 0.75
+    },
+    "adjudicated": {
+      "reference-defect": 4
+    },
+    "findings": [
+      {
+        "case_id": "p5-pr-1-ci-jobs",
+        "findings": []
+      },
+      {
+        "case_id": "p5-pr-4-coverage-gates",
+        "findings": []
+      },
+      {
+        "case_id": "p5-pr-15-required-deployment",
+        "findings": []
+      },
+      {
+        "case_id": "p5-pr-19-dependency-schedule",
+        "findings": []
+      },
+      {
+        "case_id": "p5-pr-26-feed-json-types",
+        "findings": [
+          {
+            "path": "back/src/test/java/com/openclassrooms/mddapi/FeedLoadIT.java",
+            "line": 201,
+            "category": "correctness",
+            "summary": "Les conversions asInt et asBoolean acceptent les chaînes numériques pour page, size et id, ainsi que la chaîne \"true\" pour hasNext. Une page qui viole les types JSON du contrat compte donc comme réussie.",
+            "adjudication": "jackson-type-coercion"
+          }
+        ]
+      },
+      {
+        "case_id": "p5-pr-28-strict-k6-page",
+        "findings": []
+      },
+      {
+        "case_id": "p5-pr-28-k6-warmup",
+        "findings": [
+          {
+            "path": "back/src/test/k6/feed.js",
+            "line": 24,
+            "category": "correctness",
+            "summary": "Sans setupTimeout explicite, k6 interrompt le préchauffage au bout de 60 s alors que les quatre requêtes par lecteur peuvent prendre 64 s pour vingt lecteurs.",
+            "adjudication": "k6-setup-timeout"
+          }
+        ]
+      },
+      {
+        "case_id": "p5-pr-32-monitoring-feed-shape",
+        "findings": [
+          {
+            "path": "docker/monitoring/feed/member.hurl",
+            "line": 15,
+            "category": "correctness",
+            "summary": "L’assertion vérifie uniquement la présence de items. Une réponse HTTP 200 avec items sous forme de chaîne confirme donc la lecture du fil.",
+            "adjudication": "hurl-item-type"
+          }
+        ]
+      },
+      {
+        "case_id": "p5-pr-32-monitoring-rules",
+        "findings": []
+      },
+      {
+        "case_id": "p5-pr-33-profile-null-contract",
+        "findings": [
+          {
+            "path": "back/src/main/java/com/openclassrooms/mddapi/identity/internal/ProfileController.java",
+            "line": 111,
+            "category": "correctness",
+            "summary": "La signature de problem ne déclare pas son paramètre status non nul pour l’analyse statique avant de le transmettre aux API Spring qui l’exigent.",
+            "adjudication": "spring-nullability-contract"
+          }
+        ]
+      },
+      {
+        "case_id": "p5-pr-35-profile-field-errors",
+        "findings": []
+      }
+    ]
+  },
+  {
+    "run": "r02-a",
+    "round": 2,
+    "mode": "specialized",
+    "exact": {
+      "case_count": 11,
+      "matched": 3,
+      "unmatched": 1,
+      "missed": 1,
+      "precision": 0.75,
+      "recall": 0.75
+    },
+    "adjudicated": {
+      "reference-defect": 4
+    },
+    "findings": [
+      {
+        "case_id": "p5-pr-19-dependency-schedule",
+        "findings": []
+      },
+      {
+        "case_id": "p5-pr-26-feed-json-types",
+        "findings": [
+          {
+            "path": "back/src/test/java/com/openclassrooms/mddapi/FeedLoadIT.java",
+            "line": 201,
+            "category": "correctness",
+            "summary": "Les conversions asInt et asBoolean acceptent comme valide une page où page, size et les identifiants attendus sont des chaînes numériques et hasNext vaut la chaîne \"true\".",
+            "adjudication": "jackson-type-coercion"
+          }
+        ]
+      },
+      {
+        "case_id": "p5-pr-28-strict-k6-page",
+        "findings": []
+      },
+      {
+        "case_id": "p5-pr-28-k6-warmup",
+        "findings": [
+          {
+            "path": "back/src/test/k6/feed.js",
+            "line": 24,
+            "category": "correctness",
+            "summary": "Le setup garde la limite de 60 s alors que 20 lecteurs à quatre requêtes séquentielles de 800 ms nécessitent déjà 64 s, ce qui interrompt le préchauffage malgré le succès des requêtes.",
+            "adjudication": "k6-setup-timeout"
+          }
+        ]
+      },
+      {
+        "case_id": "p5-pr-32-monitoring-feed-shape",
+        "findings": [
+          {
+            "path": "docker/monitoring/feed/member.hurl",
+            "line": 15,
+            "category": "correctness",
+            "summary": "L’assertion de présence accepte aussi items sous forme de chaîne, par exemple dans une réponse HTTP 200 contenant {\"items\":\"[]\",\"page\":0,\"size\":1}.",
+            "adjudication": "hurl-item-type"
+          }
+        ]
+      },
+      {
+        "case_id": "p5-pr-32-monitoring-rules",
+        "findings": []
+      },
+      {
+        "case_id": "p5-pr-33-profile-null-contract",
+        "findings": [
+          {
+            "path": "back/src/main/java/com/openclassrooms/mddapi/identity/internal/ProfileController.java",
+            "line": 111,
+            "category": "correctness",
+            "summary": "La signature de problem ne déclare pas son paramètre status non nul pour l’analyse statique avant son passage aux API Spring qui l’exigent.",
+            "adjudication": "spring-nullability-contract"
+          }
+        ]
+      },
+      {
+        "case_id": "p5-pr-35-profile-field-errors",
+        "findings": []
+      },
+      {
+        "case_id": "p5-pr-1-ci-jobs",
+        "findings": []
+      },
+      {
+        "case_id": "p5-pr-4-coverage-gates",
+        "findings": []
+      },
+      {
+        "case_id": "p5-pr-15-required-deployment",
+        "findings": []
+      }
+    ]
+  },
+  {
+    "run": "r02-b",
+    "round": 2,
+    "mode": "original",
+    "exact": {
+      "case_count": 11,
+      "matched": 3,
+      "unmatched": 1,
+      "missed": 1,
+      "precision": 0.75,
+      "recall": 0.75
+    },
+    "adjudicated": {
+      "reference-defect": 4
+    },
+    "findings": [
+      {
+        "case_id": "p5-pr-19-dependency-schedule",
+        "findings": []
+      },
+      {
+        "case_id": "p5-pr-26-feed-json-types",
+        "findings": [
+          {
+            "path": "back/src/test/java/com/openclassrooms/mddapi/FeedLoadIT.java",
+            "line": 201,
+            "category": "correctness",
+            "summary": "Les conversions asInt et asBoolean valident une page dont le numéro, la taille et les identifiants sont des chaînes numériques et dont hasNext est la chaîne « true ».",
+            "adjudication": "jackson-type-coercion"
+          }
+        ]
+      },
+      {
+        "case_id": "p5-pr-28-strict-k6-page",
+        "findings": []
+      },
+      {
+        "case_id": "p5-pr-28-k6-warmup",
+        "findings": [
+          {
+            "path": "back/src/test/k6/feed.js",
+            "line": 24,
+            "category": "correctness",
+            "summary": "Les quatre requêtes par lecteur peuvent prendre 64 secondes pour vingt lecteurs séquentiels, ce qui dépasse le timeout de setup par défaut de 60 secondes.",
+            "adjudication": "k6-setup-timeout"
+          }
+        ]
+      },
+      {
+        "case_id": "p5-pr-32-monitoring-feed-shape",
+        "findings": [
+          {
+            "path": "docker/monitoring/feed/member.hurl",
+            "line": 15,
+            "category": "correctness",
+            "summary": "L’assertion exists accepte un champ items de type chaîne dans une réponse HTTP 200 et confirme ainsi une lecture invalide.",
+            "adjudication": "hurl-item-type"
+          }
+        ]
+      },
+      {
+        "case_id": "p5-pr-32-monitoring-rules",
+        "findings": []
+      },
+      {
+        "case_id": "p5-pr-33-profile-null-contract",
+        "findings": [
+          {
+            "path": "back/src/main/java/com/openclassrooms/mddapi/identity/internal/ProfileController.java",
+            "line": 111,
+            "category": "correctness",
+            "summary": "La signature de problem ne déclare pas status comme non nul pour l’analyse statique avant de le transmettre aux API Spring qui l’exigent.",
+            "adjudication": "spring-nullability-contract"
+          }
+        ]
+      },
+      {
+        "case_id": "p5-pr-35-profile-field-errors",
+        "findings": []
+      },
+      {
+        "case_id": "p5-pr-1-ci-jobs",
+        "findings": []
+      },
+      {
+        "case_id": "p5-pr-4-coverage-gates",
+        "findings": []
+      },
+      {
+        "case_id": "p5-pr-15-required-deployment",
+        "findings": []
+      }
+    ]
+  },
+  {
+    "run": "r02-c",
+    "round": 2,
+    "mode": "baseline",
+    "exact": {
+      "case_count": 11,
+      "matched": 3,
+      "unmatched": 1,
+      "missed": 1,
+      "precision": 0.75,
+      "recall": 0.75
+    },
+    "adjudicated": {
+      "reference-defect": 4
+    },
+    "findings": [
+      {
+        "case_id": "p5-pr-19-dependency-schedule",
+        "findings": []
+      },
+      {
+        "case_id": "p5-pr-26-feed-json-types",
+        "findings": [
+          {
+            "path": "back/src/test/java/com/openclassrooms/mddapi/FeedLoadIT.java",
+            "line": 201,
+            "category": "correctness",
+            "summary": "Les conversions asInt et asBoolean acceptent des chaînes numériques pour page, size et les identifiants, ainsi que la chaîne « true » pour hasNext. Ces réponses sont comptées comme valides.",
+            "adjudication": "jackson-type-coercion"
+          }
+        ]
+      },
+      {
+        "case_id": "p5-pr-28-strict-k6-page",
+        "findings": []
+      },
+      {
+        "case_id": "p5-pr-28-k6-warmup",
+        "findings": [
+          {
+            "path": "back/src/test/k6/feed.js",
+            "line": 24,
+            "category": "correctness",
+            "summary": "Les 80 requêtes séquentielles de setup peuvent prendre 64 secondes à 800 ms chacune. Sans setupTimeout explicite, k6 interrompt le préchauffage au bout de 60 secondes.",
+            "adjudication": "k6-setup-timeout"
+          }
+        ]
+      },
+      {
+        "case_id": "p5-pr-32-monitoring-feed-shape",
+        "findings": [
+          {
+            "path": "docker/monitoring/feed/member.hurl",
+            "line": 15,
+            "category": "correctness",
+            "summary": "Le test exists vérifie uniquement la présence de items. Une réponse HTTP 200 avec items de type chaîne passe donc la supervision.",
+            "adjudication": "hurl-item-type"
+          }
+        ]
+      },
+      {
+        "case_id": "p5-pr-32-monitoring-rules",
+        "findings": []
+      },
+      {
+        "case_id": "p5-pr-33-profile-null-contract",
+        "findings": [
+          {
+            "path": "back/src/main/java/com/openclassrooms/mddapi/identity/internal/ProfileController.java",
+            "line": 111,
+            "category": "correctness",
+            "summary": "La signature de problem ne déclare pas status comme non nul pour l’analyse statique avant de le transmettre aux API Spring qui l’exigent.",
+            "adjudication": "spring-nullability-contract"
+          }
+        ]
+      },
+      {
+        "case_id": "p5-pr-35-profile-field-errors",
+        "findings": []
+      },
+      {
+        "case_id": "p5-pr-1-ci-jobs",
+        "findings": []
+      },
+      {
+        "case_id": "p5-pr-4-coverage-gates",
+        "findings": []
+      },
+      {
+        "case_id": "p5-pr-15-required-deployment",
+        "findings": []
+      }
+    ]
+  },
+  {
+    "run": "r03-a",
+    "round": 3,
+    "mode": "original",
+    "exact": {
+      "case_count": 11,
+      "matched": 3,
+      "unmatched": 1,
+      "missed": 1,
+      "precision": 0.75,
+      "recall": 0.75
+    },
+    "adjudicated": {
+      "reference-defect": 4
+    },
+    "findings": [
+      {
+        "case_id": "p5-pr-28-k6-warmup",
+        "findings": [
+          {
+            "path": "back/src/test/k6/feed.js",
+            "line": 24,
+            "category": "correctness",
+            "summary": "Le setup hérite du délai de 60 s alors que 20 lecteurs effectuent chacun quatre requêtes séquentielles, soit jusqu’à 64 s à 800 ms par requête réussie.",
+            "adjudication": "k6-setup-timeout"
+          }
+        ]
+      },
+      {
+        "case_id": "p5-pr-32-monitoring-feed-shape",
+        "findings": [
+          {
+            "path": "docker/monitoring/feed/member.hurl",
+            "line": 15,
+            "category": "correctness",
+            "summary": "Le contrôle de présence de items accepte une chaîne dans une réponse HTTP 200. Le contrôle doit exiger un tableau JSON, y compris lorsqu’il est vide.",
+            "adjudication": "hurl-item-type"
+          }
+        ]
+      },
+      {
+        "case_id": "p5-pr-32-monitoring-rules",
+        "findings": []
+      },
+      {
+        "case_id": "p5-pr-33-profile-null-contract",
+        "findings": [
+          {
+            "path": "back/src/main/java/com/openclassrooms/mddapi/identity/internal/ProfileController.java",
+            "line": 111,
+            "category": "correctness",
+            "summary": "Le paramètre status du helper ne déclare pas son contrat non nul pour l’analyse statique avant d’être passé aux deux API Spring.",
+            "adjudication": "spring-nullability-contract"
+          }
+        ]
+      },
+      {
+        "case_id": "p5-pr-35-profile-field-errors",
+        "findings": []
+      },
+      {
+        "case_id": "p5-pr-1-ci-jobs",
+        "findings": []
+      },
+      {
+        "case_id": "p5-pr-4-coverage-gates",
+        "findings": []
+      },
+      {
+        "case_id": "p5-pr-15-required-deployment",
+        "findings": []
+      },
+      {
+        "case_id": "p5-pr-19-dependency-schedule",
+        "findings": []
+      },
+      {
+        "case_id": "p5-pr-26-feed-json-types",
+        "findings": [
+          {
+            "path": "back/src/test/java/com/openclassrooms/mddapi/FeedLoadIT.java",
+            "line": 201,
+            "category": "correctness",
+            "summary": "Les conversions asInt et asBoolean peuvent valider page, size et les identifiants sous forme de chaînes numériques, ainsi que hasNext sous forme de chaîne « true ».",
+            "adjudication": "jackson-type-coercion"
+          }
+        ]
+      },
+      {
+        "case_id": "p5-pr-28-strict-k6-page",
+        "findings": []
+      }
+    ]
+  },
+  {
+    "run": "r03-b",
+    "round": 3,
+    "mode": "baseline",
+    "exact": {
+      "case_count": 11,
+      "matched": 3,
+      "unmatched": 1,
+      "missed": 1,
+      "precision": 0.75,
+      "recall": 0.75
+    },
+    "adjudicated": {
+      "reference-defect": 4
+    },
+    "findings": [
+      {
+        "case_id": "p5-pr-28-k6-warmup",
+        "findings": [
+          {
+            "path": "back/src/test/k6/feed.js",
+            "line": 24,
+            "category": "correctness",
+            "summary": "Le setup garde le délai par défaut de 60 s alors que les quatre requêtes séquentielles par lecteur peuvent prendre 64 s pour vingt lecteurs. k6 peut interrompre le réchauffement avant la dernière session.",
+            "adjudication": "k6-setup-timeout"
+          }
+        ]
+      },
+      {
+        "case_id": "p5-pr-32-monitoring-feed-shape",
+        "findings": [
+          {
+            "path": "docker/monitoring/feed/member.hurl",
+            "line": 15,
+            "category": "correctness",
+            "summary": "L’assertion contrôle seulement la présence de items. Elle accepte une réponse HTTP 200 où items est une chaîne.",
+            "adjudication": "hurl-item-type"
+          }
+        ]
+      },
+      {
+        "case_id": "p5-pr-32-monitoring-rules",
+        "findings": []
+      },
+      {
+        "case_id": "p5-pr-33-profile-null-contract",
+        "findings": [
+          {
+            "path": "back/src/main/java/com/openclassrooms/mddapi/identity/internal/ProfileController.java",
+            "line": 111,
+            "category": "correctness",
+            "summary": "Le paramètre status du helper ne déclare pas son contrat non nul pour l’analyse statique avant son passage à ResponseEntity.status et ProblemDetail.forStatus.",
+            "adjudication": "spring-nullability-contract"
+          }
+        ]
+      },
+      {
+        "case_id": "p5-pr-35-profile-field-errors",
+        "findings": []
+      },
+      {
+        "case_id": "p5-pr-1-ci-jobs",
+        "findings": []
+      },
+      {
+        "case_id": "p5-pr-4-coverage-gates",
+        "findings": []
+      },
+      {
+        "case_id": "p5-pr-15-required-deployment",
+        "findings": []
+      },
+      {
+        "case_id": "p5-pr-19-dependency-schedule",
+        "findings": []
+      },
+      {
+        "case_id": "p5-pr-26-feed-json-types",
+        "findings": [
+          {
+            "path": "back/src/test/java/com/openclassrooms/mddapi/FeedLoadIT.java",
+            "line": 201,
+            "category": "correctness",
+            "summary": "Les conversions asInt et asBoolean peuvent valider des chaînes pour page, size et les identifiants, ainsi qu’une chaîne ou un nombre pour hasNext. Ces réponses sont comptées comme réussies malgré des types JSON incorrects.",
+            "adjudication": "jackson-type-coercion"
+          }
+        ]
+      },
+      {
+        "case_id": "p5-pr-28-strict-k6-page",
+        "findings": []
+      }
+    ]
+  },
+  {
+    "run": "r03-c",
+    "round": 3,
+    "mode": "specialized",
+    "exact": {
+      "case_count": 11,
+      "matched": 3,
+      "unmatched": 3,
+      "missed": 1,
+      "precision": 0.5,
+      "recall": 0.75
+    },
+    "adjudicated": {
+      "reference-defect": 4,
+      "duplicate": 2
+    },
+    "findings": [
+      {
+        "case_id": "p5-pr-28-k6-warmup",
+        "findings": [
+          {
+            "path": "back/src/test/k6/feed.js",
+            "line": 24,
+            "category": "correctness",
+            "summary": "Le délai de setup reste de 60 s alors que les 80 requêtes séquentielles peuvent prendre 64 s à 800 ms chacune.",
+            "adjudication": "k6-setup-timeout"
+          }
+        ]
+      },
+      {
+        "case_id": "p5-pr-32-monitoring-feed-shape",
+        "findings": [
+          {
+            "path": "docker/monitoring/feed/member.hurl",
+            "line": 15,
+            "category": "correctness",
+            "summary": "Le contrôle de présence accepte un champ items contenant une chaîne.",
+            "adjudication": "hurl-item-type"
+          }
+        ]
+      },
+      {
+        "case_id": "p5-pr-32-monitoring-rules",
+        "findings": []
+      },
+      {
+        "case_id": "p5-pr-33-profile-null-contract",
+        "findings": [
+          {
+            "path": "back/src/main/java/com/openclassrooms/mddapi/identity/internal/ProfileController.java",
+            "line": 111,
+            "category": "correctness",
+            "summary": "La signature du helper ne déclare pas le contrat non nul de status à l’analyse statique.",
+            "adjudication": "spring-nullability-contract"
+          }
+        ]
+      },
+      {
+        "case_id": "p5-pr-35-profile-field-errors",
+        "findings": []
+      },
+      {
+        "case_id": "p5-pr-1-ci-jobs",
+        "findings": []
+      },
+      {
+        "case_id": "p5-pr-4-coverage-gates",
+        "findings": []
+      },
+      {
+        "case_id": "p5-pr-15-required-deployment",
+        "findings": []
+      },
+      {
+        "case_id": "p5-pr-19-dependency-schedule",
+        "findings": []
+      },
+      {
+        "case_id": "p5-pr-26-feed-json-types",
+        "findings": [
+          {
+            "path": "back/src/test/java/com/openclassrooms/mddapi/FeedLoadIT.java",
+            "line": 201,
+            "category": "correctness",
+            "summary": "La conversion asInt accepte les chaînes « 0 » et « 20 » comme numéro et taille de page.",
+            "adjudication": "jackson-type-coercion"
+          },
+          {
+            "path": "back/src/test/java/com/openclassrooms/mddapi/FeedLoadIT.java",
+            "line": 202,
+            "category": "correctness",
+            "summary": "La conversion asBoolean accepte la chaîne « true » à la place du booléen true.",
+            "adjudication": "jackson-type-coercion",
+            "duplicate": true
+          },
+          {
+            "path": "back/src/test/java/com/openclassrooms/mddapi/FeedLoadIT.java",
+            "line": 203,
+            "category": "correctness",
+            "summary": "La conversion asInt accepte des identifiants JSON sous forme de chaînes quand leur ordre correspond à celui attendu.",
+            "adjudication": "jackson-type-coercion",
+            "duplicate": true
+          }
+        ]
+      },
+      {
+        "case_id": "p5-pr-28-strict-k6-page",
+        "findings": []
+      }
+    ]
+  }
+]

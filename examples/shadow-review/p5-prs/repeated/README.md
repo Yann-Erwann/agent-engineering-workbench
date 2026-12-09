@@ -33,3 +33,5 @@ La remarque sur la panne MySQL décrit une limite du test Java montré dans l’
 Les [constats par passage](runs.json) conservent le texte émis, les scores exacts et l’arbitrage. Un second examen des constats, regroupés sans indication de mode, a confirmé les catégories. Les écarts d’ancrage concernent le panneau Grafana et les fichiers Cypress déjà documentés dans le [protocole initial](../README.md).
 
 Ce résultat porte sur quatre répétitions des mêmes extraits. La baisse constatée sur le lockfile concerne un seul type de fausse alerte et sa portée sur d’autres PR reste à établir. Les tokens et la durée n’ont pas été mesurés. Aucun commentaire de revue n’a été publié sur le P5.
+
+Le [lot sur neuf autres PR](../../p5-holdout/README.md) réplique ensuite la comparaison sur de nouveaux cas.

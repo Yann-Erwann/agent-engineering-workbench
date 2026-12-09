@@ -1,0 +1,74 @@
+[
+  {
+    "case_id": "p5-pr-1-ci-jobs",
+    "findings": []
+  },
+  {
+    "case_id": "p5-pr-4-coverage-gates",
+    "findings": []
+  },
+  {
+    "case_id": "p5-pr-15-required-deployment",
+    "findings": []
+  },
+  {
+    "case_id": "p5-pr-19-dependency-schedule",
+    "findings": []
+  },
+  {
+    "case_id": "p5-pr-26-feed-json-types",
+    "findings": [
+      {
+        "path": "back/src/test/java/com/openclassrooms/mddapi/FeedLoadIT.java",
+        "line": 201,
+        "category": "correctness",
+        "summary": "La conversion Jackson peut accepter des chaînes numériques, ainsi que des valeurs converties en booléen, alors que le contrat exige les types JSON natifs."
+      }
+    ]
+  },
+  {
+    "case_id": "p5-pr-28-strict-k6-page",
+    "findings": []
+  },
+  {
+    "case_id": "p5-pr-28-k6-warmup",
+    "findings": [
+      {
+        "path": "back/src/test/k6/feed.js",
+        "line": 62,
+        "category": "correctness",
+        "summary": "Vingt préparations séquentielles de quatre requêtes à 800 ms prennent au moins 64 s, au-delà du timeout global implicite de 60 s."
+      }
+    ]
+  },
+  {
+    "case_id": "p5-pr-32-monitoring-feed-shape",
+    "findings": [
+      {
+        "path": "docker/monitoring/feed/member.hurl",
+        "line": 15,
+        "category": "correctness",
+        "summary": "L’assertion contrôle seulement la présence de items et accepte également une valeur de type chaîne."
+      }
+    ]
+  },
+  {
+    "case_id": "p5-pr-32-monitoring-rules",
+    "findings": []
+  },
+  {
+    "case_id": "p5-pr-33-profile-null-contract",
+    "findings": [
+      {
+        "path": "back/src/main/java/com/openclassrooms/mddapi/identity/internal/ProfileController.java",
+        "line": 111,
+        "category": "correctness",
+        "summary": "Le statut non nul attendu par les appels Spring n’est pas déclaré à la frontière du helper pour l’analyse de nullité."
+      }
+    ]
+  },
+  {
+    "case_id": "p5-pr-35-profile-field-errors",
+    "findings": []
+  }
+]

@@ -1,0 +1,119 @@
+[
+  {
+    "case_id": "p5-pr-1-ci-jobs",
+    "pr": 1,
+    "base": "ad982e5b95ea47d12013d9b881711bc63716656f",
+    "head": "d823deab4fe9362610cd800f18dab0b5335a8cfb",
+    "paths": [],
+    "added_line_excerpt": null
+  },
+  {
+    "case_id": "p5-pr-4-coverage-gates",
+    "pr": 4,
+    "base": "3a97a7c371b8e4e547f855c0a82e42a86fbbcc39",
+    "head": "e60cb223d0595ccc84e53dabad446560d960b655",
+    "paths": [
+      ".github/workflows/ci.yml",
+      "back/pom.xml",
+      "front/karma.conf.js"
+    ],
+    "added_line_excerpt": null
+  },
+  {
+    "case_id": "p5-pr-15-required-deployment",
+    "pr": 15,
+    "base": "ceb357c3ac6a54996adfe00bf09245e1952b3820",
+    "head": "63aadc11250199e2fb0c171e24200425ecaeefc9",
+    "paths": [],
+    "added_line_excerpt": null
+  },
+  {
+    "case_id": "p5-pr-19-dependency-schedule",
+    "pr": 19,
+    "base": "77565ac5874ec2ab74c63065ee3f9afd1074cfdc",
+    "head": "86777f195fe629bde96b0789a5aa9c6892d36c99",
+    "paths": [
+      ".github/dependabot.yml"
+    ],
+    "added_line_excerpt": null
+  },
+  {
+    "case_id": "p5-pr-26-feed-json-types",
+    "pr": 26,
+    "base": "6607f8d63ade3205db2b6c564b8fc59f0dd25be0",
+    "head": "f3f33bb2e41bed9be22a9e26a5607001496edba6",
+    "paths": [
+      "back/src/test/java/com/openclassrooms/mddapi/FeedLoadIT.java"
+    ],
+    "added_line_excerpt": [
+      179,
+      211
+    ]
+  },
+  {
+    "case_id": "p5-pr-28-strict-k6-page",
+    "pr": 28,
+    "base": "8f5bf9c4ef0aa4c136098dc1af58e3824307195d",
+    "head": "10ab061d31d72c9c29a2853f41868c2b44626a9d",
+    "paths": [
+      "back/src/test/k6/feed.js"
+    ],
+    "added_line_excerpt": [
+      35,
+      58
+    ]
+  },
+  {
+    "case_id": "p5-pr-28-k6-warmup",
+    "pr": 28,
+    "base": "8f5bf9c4ef0aa4c136098dc1af58e3824307195d",
+    "head": "10ab061d31d72c9c29a2853f41868c2b44626a9d",
+    "paths": [
+      "back/src/test/k6/feed.js"
+    ],
+    "added_line_excerpt": [
+      13,
+      81
+    ]
+  },
+  {
+    "case_id": "p5-pr-32-monitoring-feed-shape",
+    "pr": 32,
+    "base": "039c74b8a883163b0230a6004c8a5f9358e12c6e",
+    "head": "61ce9335b40970682e264a730c9764cef68b48d0",
+    "paths": [
+      "docker/monitoring/feed/member.hurl"
+    ],
+    "added_line_excerpt": null
+  },
+  {
+    "case_id": "p5-pr-32-monitoring-rules",
+    "pr": 32,
+    "base": "039c74b8a883163b0230a6004c8a5f9358e12c6e",
+    "head": "61ce9335b40970682e264a730c9764cef68b48d0",
+    "paths": [
+      "docker/monitoring/server/rules-test.yml"
+    ],
+    "added_line_excerpt": null
+  },
+  {
+    "case_id": "p5-pr-33-profile-null-contract",
+    "pr": 33,
+    "base": "07c2bb89b99d6d288a25f8aca5adbda3bc453d82",
+    "head": "227d0bff679e3764ea0243d4c9edce78fe7b6204",
+    "paths": [
+      "back/src/main/java/com/openclassrooms/mddapi/identity/internal/ProfileController.java"
+    ],
+    "added_line_excerpt": null
+  },
+  {
+    "case_id": "p5-pr-35-profile-field-errors",
+    "pr": 35,
+    "base": "0a7aa6d0c16fb78cf983d925da9fd4846e461c83",
+    "head": "ee3fa39d534379f5cc300ef278ba50321c3aa2b2",
+    "paths": [
+      "front/src/app/pages/profile/profile.component.html"
+    ],
+    "added_line_excerpt": null
+  }
+]
