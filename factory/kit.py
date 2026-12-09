@@ -18,10 +18,11 @@ def _read_files(root: Path) -> dict[Path, bytes]:
     _check_directory(root)
     files = {}
     for path in root.rglob("*"):
+        relative = path.relative_to(root)
         if path.is_symlink() or not (path.is_dir() or path.is_file()):
             raise ValueError(f"{path} doit être un dossier ou un fichier ordinaire")
-        if path.is_file():
-            files[path.relative_to(root)] = path.read_bytes()
+        if path.is_file() and not ("__pycache__" in relative.parts and path.suffix == ".pyc"):
+            files[relative] = path.read_bytes()
     return files
 
 

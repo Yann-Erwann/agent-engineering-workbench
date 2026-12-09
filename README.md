@@ -107,3 +107,13 @@ python3 .agents/skills/skill-workshop/scripts/score.py \
   --reference /chemin/vers/reference.json \
   --findings /chemin/vers/findings.json
 ```
+
+## Transformer un signalement Codex en cas de régression
+
+Après avoir confirmé une erreur de revue à partir d’une preuve indépendante, la transmettre au même sous-agent. Il conserve sa sortie d’origine et propose un résultat attendu et une modification ciblée du skill. Le [guide des signalements](.agents/skills/skill-workshop/references/papercuts.md) décrit le format JSON et les trois commandes du kit installé.
+
+- `record` enregistre le signalement avec un identifiant unique.
+- `propose` prépare un paquet et une référence candidats dans un dossier isolé.
+- `check` vérifie que la sortie initiale révèle l’erreur et qu’un nouveau sous-agent la corrige au rejeu.
+
+Un rejeu réussi laisse le candidat en attente. L’ajout au corpus et l’adoption de la modification du skill passent par une revue humaine.
