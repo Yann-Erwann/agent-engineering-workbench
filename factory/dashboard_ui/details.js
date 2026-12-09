@@ -22,6 +22,7 @@ const tabs = [
 const statuses = {
   queued: ["En attente de Codex", "neutral"],
   running: ["En cours", "accent"],
+  failed: ["Exécution échouée", "bad"],
   prepared: ["Prête à rejouer", "neutral"],
   measured: ["Mesurée", "good"],
   shadow: ["En observation", "warn"],
@@ -35,6 +36,14 @@ const eventLabels = {
   queued: "Campagne préparée",
   prepared: "Références enregistrées",
   running: "Exécution en cours",
+  progress: "Progression de la campagne",
+  runner_started: "Campagne prise en charge par le worker Codex",
+  runner_prepared: "Révisions GitHub vérifiées",
+  runner_pass: "Passage Codex lancé",
+  runner_failed: "Échec de l’exécution automatique",
+  runner_result: "Revue automatique terminée",
+  agent_started: "Relecture lancée",
+  runner_pass_completed: "Relecture terminée",
   imported: "Rapport importé",
   proof_retrieved: "Preuves récupérées",
   compared: "Résultats comparés",
@@ -50,6 +59,12 @@ const verdicts = {
   clear: ["Conforme", "good"],
   bug: ["Défaut", "bad"],
   unknown: ["Indéterminé", "warn"],
+};
+
+const agentVerdicts = {
+  clear: ["Aucun défaut signalé", "neutral"],
+  defect: ["Défaut signalé", "warn"],
+  unknown: verdicts.unknown,
 };
 
 const metrics = [
@@ -96,6 +111,11 @@ function badge([text, tone]) {
   const item = node("span", "detail-badge", text);
   item.dataset.tone = tone;
   return item;
+}
+
+function statusLabel(status, report) {
+  if (report?.evaluation === "unscored" && (status ?? report.status) === "measured") return ["Revue terminée", "good"];
+  return statuses[status] ?? statuses[report?.status] ?? ["État enregistré", "neutral"];
 }
 
 function dateLabel(value) {
@@ -213,10 +233,10 @@ function journeyPanel(campaign) {
   const list = node("ol", "journey-list");
   const mode = campaign.kind ?? campaign.request?.mode;
   const phase = phaseIndex.get(campaign.phase) ?? 0;
+  const finished = ["measured", "shadow", "promoted", "rejected", "rolled_back"].includes(campaign.status);
   for (const [index, [id, title, description]] of stages.entries()) {
     if (mode === "code_mode_evidence" && index > phaseIndex.get("replay") && index > phase) continue;
     const stage = node("li", "journey-step");
-    const finished = ["measured", "shadow", "promoted", "rejected", "rolled_back"].includes(campaign.status);
     const reached = index < phase || (index === phase && finished);
     stage.dataset.state = reached ? "done" : index === phase ? "current" : "pending";
     if (stage.dataset.state === "current") stage.setAttribute("aria-current", "step");
@@ -225,8 +245,7 @@ function journeyPanel(campaign) {
     const info = node("div", "journey-info");
     const outcome = mode === "code_mode_evidence" && id === "decision" ? "Consulter les verdicts vérifiés." : description;
     info.append(node("strong", "", title), node("p", "detail-muted", outcome));
-    const label = reached ? ["Terminée", "good"] : index === phase ? ["En cours", "accent"] : ["À venir", "neutral"];
-    if (index === phase && campaign.status === "queued") label[0] = "Prête";
+    const label = reached ? ["Terminée", "good"] : index === phase ? statuses[campaign.status] ?? statuses.running : ["À venir", "neutral"];
     stage.append(icon, info, badge(label));
     list.append(stage);
   }
@@ -333,6 +352,9 @@ function renderJourney(campaign, options) {
   execution.append(journeyPanel(campaign), eventPanel(campaign));
   const preparation = node("div", "detail-stack");
   preparation.append(revisionPanel(campaign));
+  if (!globalThis.workbenchPortable && campaign.status === "queued") {
+    preparation.append(panel("En file d’attente", "Un worker Codex actif prendra cette campagne en charge. Vous pourrez suivre ses étapes dans le journal."));
+  }
   if (!campaign.report || campaign.status === "running" || campaign.status === "prepared") {
     preparation.append(handoffPanel(campaign, options.openImport));
   }
@@ -341,6 +363,7 @@ function renderJourney(campaign, options) {
 }
 
 function phaseLabels(report) {
+  if (report.evaluation === "unscored") return ["Revue initiale", "Verdict final"];
   return report.kind === "code_mode_evidence" ? ["Sans preuve", "Avec preuve"] : ["Stable", "Candidat"];
 }
 
@@ -419,7 +442,7 @@ function resourceList(resources) {
   return list;
 }
 
-function reviewList(runs, title) {
+function reviewList(runs, title, unscored) {
   const group = node("section", "detail-stack");
   group.append(node("h3", "", title));
   if (!runs.length) {
@@ -427,11 +450,13 @@ function reviewList(runs, title) {
     return group;
   }
   const list = node("ol", "detail-replays");
+  const verdictLabels = unscored ? agentVerdicts : verdicts;
+  const label = unscored ? "Passage" : "Rejeu";
   for (const run of runs) {
     const item = node("li", "proof-card");
     const header = node("div", "timeline-heading");
-    const label = run.replay ? `Rejeu ${run.replay}` : "Relecture";
-    header.append(node("strong", "", label), badge(verdicts[run.verdict] ?? verdicts.unknown));
+    const heading = run.replay ? `${label} ${run.replay}` : "Relecture";
+    header.append(node("strong", "", heading), badge(verdictLabels[run.verdict] ?? verdictLabels.unknown));
     item.append(header);
     if (run.reviewer) item.append(node("p", "detail-muted", run.reviewer));
     if (run.detail) item.append(node("p", "", run.detail));
@@ -458,8 +483,9 @@ function caseDetail(item, report) {
     block.append(evidence);
   }
   const labels = phaseLabels(report);
+  const unscored = report.evaluation === "unscored";
   const columns = node("div", "detail-grid");
-  columns.append(reviewList(item.before ?? [], labels[0]), reviewList(item.after ?? [], labels[1]));
+  columns.append(reviewList(item.before ?? [], labels[0], unscored), reviewList(item.after ?? [], labels[1], unscored));
   block.append(columns);
   return block;
 }
@@ -488,7 +514,11 @@ function renderResults(campaign, state, options) {
   function paint() {
     const filtered = state.resultsRepo && cases.some((item) => item.repository === state.resultsRepo);
     const visible = filtered ? cases.filter((item) => item.repository === state.resultsRepo) : cases;
-    content.replaceChildren(comparisonPanel(report, visible, filtered));
+    if (report.evaluation === "unscored") {
+      content.replaceChildren(panel("Verdicts des sous-agents", "Des cas de référence sont nécessaires pour mesurer les fausses alertes et les défauts manqués. Les verdicts et leurs justifications figurent dans chaque cas."));
+    } else {
+      content.replaceChildren(comparisonPanel(report, visible, filtered));
+    }
     if (!visible.length) {
       content.append(empty("Aucun cas de revue enregistré."));
       return;
@@ -594,8 +624,24 @@ function renderDecision(campaign, options) {
   const report = campaign.report;
   const root = node("div", "detail-grid");
   const controls = panel("Décision et garde-fous");
-  if (report) controls.append(badge(statuses[report.status] ?? statuses[campaign.status] ?? ["État enregistré", "neutral"]));
-  if (report?.kind === "code_mode_evidence") {
+  if (report) controls.append(badge(statusLabel(report.status ?? campaign.status, report)));
+  if (report?.evaluation === "unscored") {
+    const description = report.kind === "code_mode_evidence"
+      ? "Un benchmark sur des cas de référence permettrait de vérifier les verdicts de cette campagne."
+      : "L’évaluation sur des cas de référence est requise pour une décision de promotion.";
+    controls.append(node("p", "", description));
+    const proposals = Array.isArray(report.proposals) ? report.proposals.filter((item) => typeof item?.summary === "string") : [];
+    if (proposals.length) {
+      const cases = new Map(caseRows(campaign).map((item) => [item.id, item]));
+      const { wrap, body } = table("Cas de régression proposés", ["Cas", "Proposition"]);
+      for (const proposal of proposals) {
+        const item = cases.get(proposal.case_id);
+        addRow(body, [item ? caseLabel(item) : proposal.case_id ?? "—", proposal.summary]);
+      }
+      controls.append(node("h3", "", "Cas de régression proposés"), wrap);
+    }
+    controls.append(button("Examiner les résultats", () => options.openTab?.("resultats")));
+  } else if (report?.kind === "code_mode_evidence") {
     controls.append(node("p", "", "Le rapport rend compte des résultats du benchmark. La promotion d’un skill relève de sa campagne d’autocorrection."));
     controls.append(button("Examiner les résultats", () => options.openTab?.("resultats")));
   } else if (report) {
@@ -642,7 +688,8 @@ export function renderCampaign(container, campaign, options = {}) {
   const summary = node("div", "campaign-summary detail-stack");
   const type = (campaign.kind ?? campaign.request?.mode) === "code_mode_evidence" ? "Code Mode" : "Autocorrection";
   const flags = node("div", "campaign-actions");
-  flags.append(badge([type, "accent"]), badge(statuses[campaign.status] ?? statuses[campaign.report?.status] ?? ["État enregistré", "neutral"]));
+  flags.append(badge([type, "accent"]), badge(statusLabel(campaign.status, campaign.report)));
+  if (campaign.report?.evaluation === "unscored") flags.append(badge(["Sans cas de référence", "neutral"]));
   summary.append(flags, node("h1", "", campaign.title));
   const updated = dateLabel(campaign.updated_at);
   const repositoryCount = Array.isArray(campaign.repositories) ? campaign.repositories.length : 0;

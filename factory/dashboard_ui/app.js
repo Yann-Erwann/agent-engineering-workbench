@@ -34,6 +34,7 @@ const phases = {
 const statuses = {
   queued: ["Prête pour Codex", "neutral"],
   running: ["En cours", "info"],
+  failed: ["Exécution échouée", "bad"],
   prepared: ["Rejeux en attente", "neutral"],
   measured: ["Mesurée", "good"],
   shadow: ["En observation", "warn"],
@@ -43,7 +44,7 @@ const statuses = {
 };
 
 const observedStatuses = new Set(["shadow", "rejected", "promoted", "rolled_back"]);
-const attentionStatuses = new Set(["queued", "prepared", "shadow", "rejected", "rolled_back"]);
+const attentionStatuses = new Set(["queued", "failed", "prepared", "shadow", "rejected", "rolled_back"]);
 const tabs = new Set(["parcours", "resultats", "preuves", "decision"]);
 const filters = { search: "", status: "" };
 let workspace = { campaigns: [], repositories: [] };
@@ -184,12 +185,18 @@ function visibleDate(value) {
   return time;
 }
 
+function scored(summary) {
+  return Number.isFinite(summary?.before?.false_alerts) && Number.isFinite(summary?.after?.false_alerts);
+}
+
 function stats(campaigns) {
-  const measured = campaigns.filter((campaign) => campaign.summary?.before && campaign.summary?.after);
+  const withResults = campaigns.filter((campaign) => campaign.summary);
+  const measured = withResults.filter((campaign) => scored(campaign.summary));
   const count = (phase, key) => measured.reduce((total, campaign) => total + (campaign.summary[phase][key] || 0), 0);
-  const totalPulls = measured.reduce((total, campaign) => total + (campaign.summary.pull_requests || 0), 0);
+  const totalPulls = withResults.reduce((total, campaign) => total + (campaign.summary.pull_requests || 0), 0);
   return {
     count,
+    withResults: withResults.length,
     measured: measured.length,
     totalPulls,
     attention: campaigns.filter((campaign) => attentionStatuses.has(campaign.status)).length,
@@ -232,7 +239,7 @@ function table(campaigns, { tab, phaseLabel = "Étape" } = {}) {
     status.append(statusPill(campaign.status));
     const alerts = node("td", "table-count");
     const pair = campaign.summary;
-    if (pair?.before && pair?.after) {
+    if (scored(pair)) {
       alerts.append(node("span", "table-count-before", integer.format(pair.before.false_alerts || 0)),
         node("span", "table-count-arrow", " → "), node("strong", "", integer.format(pair.after.false_alerts || 0)));
     } else alerts.textContent = "—";
@@ -262,7 +269,7 @@ function containsRepository(campaign, repo) {
 function quality(summary) {
   const box = panel("Qualité des revues", link("Explorer les preuves →", "#/evidence", "panel-link"));
   if (!summary.measured) {
-    box.body.append(empty("Aucune mesure disponible", "Les écarts apparaissent dès l’import du premier rapport."));
+    box.body.append(empty("Aucune mesure disponible", "Les écarts apparaissent dès qu’un rapport contient des verdicts évalués sur des cas de référence."));
     return box.section;
   }
   const bars = node("div", "quality-chart");
@@ -320,11 +327,11 @@ function renderOverview() {
   const metrics = node("section", "metric-grid");
   metrics.setAttribute("aria-label", "Indicateurs de l’espace de travail");
   metrics.append(
-    metric("Campagnes", integer.format(campaigns.length), `${integer.format(summary.measured)} avec résultats`, "▤"),
+    metric("Campagnes", integer.format(campaigns.length), `${integer.format(summary.withResults)} avec résultats`, "▤"),
     metric("PR évaluées", integer.format(summary.totalPulls), `Par campagne · ${integer.format(workspace.repositories.length)} dépôts`, "◇"),
     metric("Fausses alertes", summary.measured ? `${integer.format(summary.count("before", "false_alerts"))} → ${integer.format(summary.count("after", "false_alerts"))}` : "—",
-      "Comptées sur tous les passages", "↓"),
-    metric("À suivre", integer.format(summary.attention), "Préparation, observation ou retour", "•"),
+      "Passages évalués sur des cas de référence", "↓"),
+    metric("À suivre", integer.format(summary.attention), "Campagnes en attente ou à examiner", "•"),
   );
   const grid = node("div", "overview-grid");
   const main = node("div", "overview-main");
@@ -545,7 +552,7 @@ newForm.addEventListener("submit", (event) => {
     });
     newDialog.close();
     navigate(campaignPath(campaign.id));
-    notice("Campagne prête à lancer dans Codex.");
+    notice(window.workbenchPortable ? "Campagne prête à lancer dans Codex." : "Campagne ajoutée à la file Codex.");
   });
 });
 
@@ -621,6 +628,7 @@ if (window.workbenchPortable) {
   const badge = document.querySelector(".workspace-indicator");
   const dot = badge.querySelector(".workspace-dot");
   badge.replaceChildren(dot, "Copie locale");
+  document.querySelector("#new-execution-note").textContent = "Préparez la campagne ici, puis lancez-la dans une session Codex.";
 }
 navigation(routeFromHash());
 refresh({ force: true });

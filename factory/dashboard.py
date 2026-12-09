@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import math
 import os
 import re
 import socket
@@ -10,6 +11,7 @@ from contextlib import contextmanager
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from time import time
 from urllib.parse import urlsplit
 from uuid import uuid4
 
@@ -136,6 +138,13 @@ def _store(workspace: Path, *, write: bool = False):
                 )
             """)
             db.execute("CREATE INDEX IF NOT EXISTS campaign_reports ON campaigns(report_digest)")
+            db.execute("""
+                CREATE TABLE IF NOT EXISTS dashboard_runs (
+                    campaign_id TEXT PRIMARY KEY,
+                    token TEXT NOT NULL,
+                    expires_at REAL NOT NULL
+                )
+            """)
             if write:
                 db.execute("BEGIN IMMEDIATE")
             yield db
@@ -219,6 +228,99 @@ def get_campaign(workspace: Path, campaign_id: str) -> dict:
         return _load(db, campaign_id)
 
 
+def _validate_lease(lease_seconds: float) -> None:
+    if type(lease_seconds) not in (int, float) or not math.isfinite(lease_seconds) or lease_seconds <= 0:
+        raise ValueError("La durée du bail d’exécution doit être positive.")
+
+
+def _active_run_token(db: sqlite3.Connection, campaign_id: str, now: float) -> str | None:
+    row = db.execute(
+        "SELECT token FROM dashboard_runs WHERE campaign_id = ? AND expires_at > ?",
+        (campaign_id, now),
+    ).fetchone()
+    return row[0] if row else None
+
+
+def _remove_run(db: sqlite3.Connection, campaign_id: str) -> None:
+    db.execute("DELETE FROM dashboard_runs WHERE campaign_id = ?", (campaign_id,))
+
+
+def _fail_run(db: sqlite3.Connection, campaign: dict, detail: str) -> None:
+    now = _now()
+    campaign.update(status="failed", updated_at=now)
+    campaign["events"].append(_event(now, campaign["phase"], "runner_failed", detail))
+    _save(db, campaign)
+    _remove_run(db, campaign["id"])
+
+
+def claim_dashboard_run(workspace: Path, lease_seconds: float) -> tuple[dict, str] | None:
+    """Reserve the oldest queued campaign and expire abandoned automatic runs."""
+    _validate_lease(lease_seconds)
+    with _store(workspace, write=True) as db:
+        now = time()
+        expired = db.execute(
+            "SELECT campaign_id FROM dashboard_runs WHERE expires_at <= ?", (now,),
+        ).fetchall()
+        for (campaign_id,) in expired:
+            campaign = _load(db, campaign_id)
+            _fail_run(db, campaign, "Le processus Codex a cessé de signaler son activité.")
+
+        pending = db.execute("SELECT id, overview FROM campaigns ORDER BY rowid")
+        for campaign_id, overview in pending:
+            if json.loads(overview)["status"] != "queued":
+                continue
+            campaign = _load(db, campaign_id)
+            token = uuid4().hex
+            db.execute("INSERT INTO dashboard_runs VALUES (?, ?, ?)", (campaign_id, token, now + lease_seconds))
+            started_at = _now()
+            campaign.update(status="running", phase="prepare", updated_at=started_at)
+            campaign["events"].append(
+                _event(started_at, "prepare", "runner_started", "Campagne prise en charge par le processus Codex.")
+            )
+            _save(db, campaign)
+            return campaign, token
+    return None
+
+
+def update_dashboard_run(
+    workspace: Path, campaign_id: str, token: str, lease_seconds: float,
+    *, phase: str | None = None, event_type: str | None = None, detail: str | None = None,
+) -> bool:
+    """Renew the lease, optionally appending a progress event in the same transaction."""
+    _validate_lease(lease_seconds)
+    if phase is not None and phase not in _PHASES:
+        raise ValueError("Étape inconnue.")
+    if event_type is not None or detail is not None:
+        event_type = _text(event_type, "Le type d’événement", 100)
+        detail = _text(detail, "Le détail d’étape", 4_000)
+    with _store(workspace, write=True) as db:
+        now = time()
+        active_token = _active_run_token(db, campaign_id, now)
+        if active_token is None or token != active_token:
+            return False
+        db.execute("UPDATE dashboard_runs SET expires_at = ? WHERE campaign_id = ?",
+                   (now + lease_seconds, campaign_id))
+        if phase is not None or event_type is not None:
+            campaign = _load(db, campaign_id)
+            updated_at = _now()
+            campaign.update(phase=phase or campaign["phase"], updated_at=updated_at)
+            if event_type is not None:
+                campaign["events"].append(_event(updated_at, campaign["phase"], event_type, detail))
+            _save(db, campaign)
+    return True
+
+
+def fail_dashboard_run(workspace: Path, campaign_id: str, token: str, detail: str) -> bool:
+    """Record a terminal error only while the caller owns the campaign."""
+    detail = _text(detail, "Le détail de l’échec", 4_000)
+    with _store(workspace, write=True) as db:
+        active_token = _active_run_token(db, campaign_id, time())
+        if active_token is None or token != active_token:
+            return False
+        _fail_run(db, _load(db, campaign_id), detail)
+    return True
+
+
 def _report_metadata(report: dict) -> tuple[str, str, str, int, list[dict]]:
     if not isinstance(report, dict) or type(report.get("schema_version")) is not int or report["schema_version"] != 1:
         raise ValueError("Importez un rapport Agent Workbench au format version 1.")
@@ -267,8 +369,12 @@ def _report_events(report: dict, default_phase: str) -> list[dict]:
     return events
 
 
-def import_report(workspace: Path, report: dict, campaign_id: str | None = None) -> dict:
+def import_report(
+    workspace: Path, report: dict, campaign_id: str | None = None, *, run_token: str | None = None,
+) -> dict:
     """Import an engine report, optionally attaching it to its original request."""
+    if run_token is not None and campaign_id is None:
+        raise ValueError("Le rapport d’une exécution automatique doit être rattaché à sa campagne.")
     try:
         report_bytes = _json(report, sort_keys=True)
     except (TypeError, ValueError, RecursionError) as error:
@@ -292,12 +398,18 @@ def import_report(workspace: Path, report: dict, campaign_id: str | None = None)
                 campaign["created_at"] = min(event["time"] for event in events)
         else:
             campaign = _load(db, campaign_id)
+            active_token = _active_run_token(db, campaign_id, time())
+            if run_token is not None and run_token != active_token:
+                raise _InvalidRequest(409, "Cette exécution Codex ne dispose plus du bail de la campagne.")
+            if run_token is None and active_token is not None:
+                raise _InvalidRequest(409, "Cette campagne est en cours d’exécution automatique.")
             if campaign["kind"] != kind or campaign["repeats"] != repeats:
                 raise ValueError("Le mode ou le nombre de répétitions du rapport diffère de la campagne.")
             if _pin_keys(campaign["request"]["repositories"]) != _pin_keys(pins):
                 raise ValueError("Les dépôts, les PR et les SHA du rapport doivent correspondre à la campagne.")
             if campaign["report"] == report:
                 return campaign
+            _remove_run(db, campaign_id)
         campaign.update(report=report, status=status, phase=phase, updated_at=now)
         timeline = campaign["events"]
         seen = {(event["time"], event["type"], event["detail"], event["phase"]) for event in timeline}
@@ -320,8 +432,11 @@ def record_dashboard_event(workspace: Path, campaign_id: str, phase: str, detail
     now = _now()
     with _store(workspace, write=True) as db:
         campaign = _load(db, campaign_id)
+        if _active_run_token(db, campaign_id, time()) is not None:
+            raise _InvalidRequest(409, "Cette campagne est en cours d’exécution automatique.")
+        _remove_run(db, campaign_id)
         campaign.update(phase=phase, updated_at=now)
-        if campaign["status"] in {"queued", "prepared"}:
+        if campaign["status"] in {"queued", "prepared", "failed"}:
             campaign["status"] = "running"
         campaign["events"].append(_event(now, phase, "progress", detail))
         _save(db, campaign)

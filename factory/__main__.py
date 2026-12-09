@@ -3,6 +3,7 @@
 import argparse
 import json
 from pathlib import Path
+import time
 
 from .evaluation import evaluate
 from .github_evaluation import evaluate_github
@@ -61,6 +62,23 @@ def _dashboard(args: argparse.Namespace) -> int:
     from .dashboard import serve_dashboard
 
     serve_dashboard(args.workspace, args.host, args.port)
+    return 0
+
+
+def _dashboard_worker(args: argparse.Namespace) -> int:
+    from .dashboard_worker import run_next_campaign
+
+    if not args.once:
+        print("Worker Codex à l’écoute de la file du dashboard.", flush=True)
+    try:
+        while True:
+            handled = run_next_campaign(args.workspace, timeout=args.timeout)
+            if args.once:
+                break
+            if not handled:
+                time.sleep(2)
+    except KeyboardInterrupt:
+        pass
     return 0
 
 
@@ -152,6 +170,11 @@ def main() -> int:
     dashboard.add_argument("--port", type=int, default=3000)
     dashboard.set_defaults(run=_dashboard)
 
+    dashboard_worker = commands.add_parser("dashboard-worker", help="Traiter la file des campagnes avec Codex")
+    dashboard_worker.add_argument("--once", action="store_true", help="Traiter au plus une campagne puis quitter")
+    dashboard_worker.add_argument("--timeout", type=int, default=900, help="Délai maximal par campagne en secondes")
+    dashboard_worker.set_defaults(run=_dashboard_worker)
+
     dashboard_import = commands.add_parser("dashboard-import", help="Importer un rapport de campagne")
     dashboard_import.add_argument("--report", type=Path, required=True)
     dashboard_import.add_argument("--campaign", help="Identifiant d’une demande existante")
@@ -172,7 +195,7 @@ def main() -> int:
     dashboard_export.add_argument("--output", type=Path, required=True)
     dashboard_export.set_defaults(run=_dashboard_export)
 
-    for command in (dashboard, dashboard_import, dashboard_request, dashboard_event, dashboard_export):
+    for command in (dashboard, dashboard_worker, dashboard_import, dashboard_request, dashboard_event, dashboard_export):
         command.add_argument("--workspace", type=Path, default=Path(".workbench/dashboard"))
 
     args = parser.parse_args()

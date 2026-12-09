@@ -140,9 +140,9 @@ Pour une Shadow Review, `$skill-workshop` peut aussi [récupérer automatiquemen
 python3 -m factory dashboard
 ```
 
-Le tableau de bord écoute sur `127.0.0.1:3000` par défaut. Créer une campagne en indiquant son objectif, son mode et les révisions de PR à comparer, ou importer un rapport déjà produit. Dans la campagne, remettre la demande à Codex avec `$skill-workshop`. L’atelier enrichit le journal à mesure que les sous-agents avancent, puis rattache le rapport qui alimente les résultats, les preuves et la décision.
+Le tableau de bord écoute sur `127.0.0.1:3000` par défaut et se sert à la racine et sous `/index.html`. Pour un aperçu privé dans Codex Cloud, ajouter le port `3000` sous **Edit Environment → HTTP Previews**, appliquer la configuration au chat et démarrer le serveur avec `python3 -m factory dashboard --host 0.0.0.0`.
 
-Le serveur fournit le dashboard à la racine et sous `/index.html`. Dans Codex Cloud, le suivi en direct passe par un aperçu HTTP configuré sur le port du serveur.
+Créer une campagne en indiquant son objectif, son mode et les révisions de PR à comparer. Dans un second terminal, `python3 -m factory dashboard-worker` confie les demandes de la file à des sous-agents Codex et rattache leurs rapports. Le worker utilise Codex CLI et `gh` authentifiés. Une session Codex avec `$skill-workshop` peut aussi traiter manuellement une demande ou importer un rapport existant.
 
 Les demandes, événements et rapports sont conservés dans `.workbench/dashboard/`, un dossier ignoré par Git. La base du dashboard et les exports autonomes s’écrivent hors du dépôt ou dans un emplacement ignoré. Pour ouvrir un aperçu local avec l’historique chargé, générer un `index.html` avec `python3 -m factory dashboard-export --output .workbench/preview/index.html`. La copie embarque les campagnes, les styles et les scripts, et conserve ses propres changements dans le navigateur.
 
