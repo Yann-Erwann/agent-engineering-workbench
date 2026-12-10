@@ -1,4 +1,4 @@
-import { renderCampaign } from "./details.js";
+import { renderCampaign, renderProcess } from "./details.js";
 
 const view = document.querySelector("#main-view");
 const shell = document.querySelector("#app-shell");
@@ -17,6 +17,7 @@ const dateFormat = new Intl.DateTimeFormat("fr-FR", { dateStyle: "medium", timeS
 const views = {
   overview: "Vue d’ensemble",
   campaigns: "Campagnes",
+  processus: "Processus",
   repositories: "Dépôts",
   evidence: "Preuves",
   decisions: "Décisions",
@@ -92,6 +93,10 @@ function campaignPath(id, tab) {
   return `#/campaign/${encodeURIComponent(id)}${tab ? "/" + tab : ""}`;
 }
 
+function processPath(id) {
+  return id ? `#/processus?campaign=${encodeURIComponent(id)}` : "#/processus";
+}
+
 function navigate(hash) {
   const target = hash.startsWith("#") ? hash : "#" + hash;
   if (location.hash === target) refresh({ force: true });
@@ -119,7 +124,7 @@ function navigation(route, campaign) {
   document.title = `${label} · Workbench`;
 }
 
-async function api(path, body) {
+async function api(path, body, { allowMissing = false } = {}) {
   const request = window.workbenchFetch ?? fetch.bind(window);
   const endpoint = window.workbenchFetch ? path : `.${path}`;
   const response = await request(endpoint, body === undefined ? undefined : {
@@ -127,6 +132,7 @@ async function api(path, body) {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
   });
+  if (allowMissing && response.status === 404) return null;
   const payload = await response.json().catch(() => null);
   if (!response.ok || !payload) throw new Error(payload?.error || payload?.message || "Service indisponible. Réessayez.");
   return payload;
@@ -436,6 +442,39 @@ function renderDecisions() {
   view.replaceChildren(header, list.section);
 }
 
+function defaultProcessCampaign(campaigns) {
+  const recent = latest(campaigns);
+  for (const status of ["running", "queued", "failed"]) {
+    const campaign = recent.find((item) => item.status === status);
+    if (campaign) return campaign;
+  }
+  return recent[0];
+}
+
+function renderProcessView(route, campaign) {
+  const campaigns = latest(workspace.campaigns);
+  const toolbar = node("div", "process-toolbar");
+  if (campaigns.length) {
+    const label = node("label", "field process-picker", "Campagne");
+    const select = node("select", "input");
+    if (!campaign) select.append(new Option("Choisir une campagne", ""));
+    select.append(...campaigns.map((item) => new Option(item.title, item.id)));
+    select.value = campaign?.id ?? "";
+    select.addEventListener("change", () => navigate(processPath(select.value)));
+    label.append(select);
+    toolbar.append(label);
+  }
+  if (campaign) toolbar.append(link("Ouvrir la campagne", campaignPath(campaign.id), "button button-secondary"));
+  const header = intro("Processus", "Suivez chaque étape, de la file Codex à l’audit.", toolbar.childElementCount ? toolbar : undefined);
+  const options = { openTab: (tab) => navigate(campaignPath(campaign.id, tab)) };
+  view.replaceChildren(header);
+  if (route.params.get("campaign") && !campaign) {
+    const message = campaigns.length ? "Choisissez une campagne dans la liste." : "Créez une campagne ou importez un rapport.";
+    view.append(empty("Campagne introuvable", message));
+  }
+  view.append(renderProcess(campaign, campaign ? options : {}));
+}
+
 const renders = {
   overview: renderOverview,
   campaigns: renderCampaignList,
@@ -447,29 +486,43 @@ const renders = {
 async function refresh({ force = false, focus = false } = {}) {
   const version = ++requestVersion;
   const route = routeFromHash();
+  const process = route.view === "processus";
+  const requested = process ? route.params.get("campaign") : route.id;
+  const detail = requested ? api(`/api/campaigns/${encodeURIComponent(requested)}`, undefined, { allowMissing: process }) : null;
   try {
-    const [data, campaign] = await Promise.all([
-      api("/api/workspace"),
-      route.view === "campaign" ? api(`/api/campaigns/${encodeURIComponent(route.id)}`) : null,
-    ]);
+    const [data, selected] = await Promise.all([api("/api/workspace"), detail]);
+    if (version !== requestVersion) return;
+    let campaign = selected;
+    if (process && !requested) {
+      const recent = defaultProcessCampaign(data.campaigns);
+      if (recent) campaign = await api(`/api/campaigns/${encodeURIComponent(recent.id)}`);
+    }
     if (version !== requestVersion) return;
     workspace = data;
-    const signature = JSON.stringify([location.hash, route.view === "campaign" ? campaign : workspace]);
+    const signature = JSON.stringify([location.hash, route.view === "campaign" ? campaign : workspace, process ? campaign : null]);
     if (!force && signature === renderedSignature) return;
-    if (!force && !focus && document.activeElement !== view && view.contains(document.activeElement)) return;
+    const active = document.activeElement;
+    const activeStep = process ? active?.dataset.processStep : null;
+    const activeFollow = process && active?.matches("button[data-process-follow]");
+    if (!force && !focus && !activeStep && !activeFollow && active !== view && view.contains(active)) return;
     renderedSignature = signature;
     navigation(route, campaign);
-    if (campaign) {
+    if (process) renderProcessView(route, campaign);
+    else if (campaign) {
       renderCampaign(view, campaign, {
         tab: route.tab,
         openTab: (tab) => navigate(campaignPath(campaign.id, tab)),
         openImport,
         navigate,
         refresh: () => refresh({ force: true }),
+        processPath: processPath(campaign.id),
       });
     } else if (Object.hasOwn(renders, route.view)) renders[route.view](route);
     else view.replaceChildren(empty("Page introuvable", "Retournez à l’espace de travail pour choisir une campagne.", link("Vue d’ensemble", "#/", "button button-secondary")));
     if (focus) view.focus();
+    else if (activeStep) [...view.querySelectorAll("button[data-process-step]")]
+      .find((button) => button.dataset.processStep === activeStep)?.focus({ preventScroll: true });
+    else if (activeFollow) view.querySelector("button[data-process-follow]")?.focus({ preventScroll: true });
   } catch (error) {
     if (version !== requestVersion || (!force && !focus && renderedSignature)) return;
     renderedSignature = "";
@@ -590,7 +643,9 @@ document.querySelector("#add-source").addEventListener("click", () => addSource(
 document.querySelector("#open-new").addEventListener("click", openNew);
 document.querySelector("#open-import").addEventListener("click", () => {
   const route = routeFromHash();
-  openImport(route.view === "campaign" ? route.id : undefined);
+  const processCampaign = route.view === "processus"
+    ? route.params.get("campaign") || defaultProcessCampaign(workspace.campaigns)?.id : undefined;
+  openImport(route.id || processCampaign);
 });
 for (const control of document.querySelectorAll("[data-close]")) {
   control.addEventListener("click", () => document.getElementById(control.dataset.close).close());

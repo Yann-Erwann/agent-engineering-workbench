@@ -10,8 +10,8 @@ from .dashboard_privacy import require_private_paths
 _ASSETS = Path(__file__).with_name("dashboard_ui")
 _STYLE_TAG = '<link rel="stylesheet" href="/styles.css">'
 _APP_TAG = '<script type="module" src="/app.js"></script>'
-_APP_IMPORT = 'import { renderCampaign } from "./details.js";'
-_DETAIL_EXPORT = "export function renderCampaign("
+_APP_IMPORT = 'import { renderCampaign, renderProcess } from "./details.js";'
+_DETAIL_EXPORTS = ("export function renderCampaign(", "export function renderProcess(")
 
 
 def _literal(value: object) -> str:
@@ -40,13 +40,15 @@ def render_dashboard(snapshot: dict | None = None) -> str:
     details = _asset("details.js")
     if (
         page.count(_STYLE_TAG) != 1 or page.count(_APP_TAG) != 1 or page.count("</body>") != 1
-        or app.count(_APP_IMPORT) != 1 or details.count(_DETAIL_EXPORT) != 1
+        or app.count(_APP_IMPORT) != 1 or any(details.count(marker) != 1 for marker in _DETAIL_EXPORTS)
     ):
         raise ValueError("Le document du dashboard ne déclare pas les ressources attendues.")
     if "</style" in stylesheet.lower() or any(
         "</script" in source.lower() for source in (local_script, app, details)
     ):
         raise ValueError("Une ressource du dashboard ne peut pas être intégrée.")
+    for marker in _DETAIL_EXPORTS:
+        details = details.replace(marker, marker.removeprefix("export "), 1)
 
     scripts = ""
     if snapshot is not None:
@@ -56,9 +58,9 @@ def render_dashboard(snapshot: dict | None = None) -> str:
     scripts += f'''<script>
     (() => {{
       "use strict";
-      const renderCampaign = (() => {{
-        {details.replace(_DETAIL_EXPORT, "function renderCampaign(", 1)}
-        return renderCampaign;
+      const {{ renderCampaign, renderProcess }} = (() => {{
+        {details}
+        return {{ renderCampaign, renderProcess }};
       }})();
       {app.replace(_APP_IMPORT, "", 1)}
     }})();
