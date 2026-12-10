@@ -12,6 +12,25 @@ const stages = [
   ["audit", "Audit", "Suivre les contrôles ultérieurs."],
 ];
 
+const processStages = [
+  ["queue", "File Codex", "Préparer une demande dans le dashboard. Le worker actif la réserve avant de lancer la revue."],
+  ["prepare", "Préparation", "Fixer l’objectif, les variantes, les répétitions et le SHA de chaque PR. Préparer les cas de référence pour une évaluation."],
+  ["review", "Revue initiale", "Confier le diff aux sous-agents Codex et recueillir leurs verdicts et leurs demandes de preuves."],
+  ["evidence", "Preuves", "Récupérer les fichiers demandés au SHA épinglé. Une erreur de revue établie peut donner lieu à un cas de régression."],
+  ["replay", "Rejeu", "Faire un passage indépendant avec les preuves ou comparer les variantes sur les mêmes cas."],
+  ["decision", "Évaluation et décision", "Comparer les verdicts aux références disponibles. En autocorrection, appliquer les garde-fous de promotion du candidat."],
+  ["audit", "Audit", "Vérifier la version promue sur de nouveaux cas. Une régression confirmée peut réactiver la version stable et alimenter un prochain test."],
+];
+
+const processStates = {
+  active: ["En cours", "accent", "●"],
+  recorded: ["Consignée", "good", "✓"],
+  blocked: ["Échec", "bad", "!"],
+  pending: ["À venir", "neutral", "○"],
+  unknown: ["Non documentée", "neutral", "?"],
+  skipped: ["Non exécutée", "neutral", "–"],
+};
+
 const tabs = [
   ["parcours", "Parcours"],
   ["resultats", "Résultats"],
@@ -85,6 +104,7 @@ const ruleLabels = {
 };
 
 const selectionByCampaign = new Map();
+const processSelection = new Map();
 const phaseIndex = new Map(stages.map(([id], index) => [id, index]));
 
 function node(tag, className = "", text) {
@@ -199,13 +219,8 @@ function caseRows(campaign) {
   return Array.isArray(campaign.report?.cases) ? campaign.report.cases : [];
 }
 
-function eventPanel(campaign, title = "Journal de la campagne") {
-  const block = panel(title);
-  const events = Array.isArray(campaign.events) ? campaign.events : [];
-  if (!events.length) {
-    block.append(empty("Les événements des agents et du moteur de décision s’afficheront ici."));
-    return block;
-  }
+function eventTimeline(events, emptyMessage) {
+  if (!events.length) return empty(emptyMessage);
   const timeline = node("ol", "timeline");
   for (const event of [...events].reverse()) {
     const item = node("li", "timeline-item");
@@ -224,7 +239,13 @@ function eventPanel(campaign, title = "Journal de la campagne") {
     if (event.evidence?.source) item.append(sourceLink(event.evidence.source, "Voir la source"));
     timeline.append(item);
   }
-  block.append(timeline);
+  return timeline;
+}
+
+function eventPanel(campaign, title = "Journal de la campagne") {
+  const block = panel(title);
+  const events = Array.isArray(campaign.events) ? campaign.events : [];
+  block.append(eventTimeline(events, "Les événements des agents et du moteur de décision s’afficheront ici."));
   return block;
 }
 
@@ -232,21 +253,19 @@ function journeyPanel(campaign) {
   const block = panel("Étapes du workflow");
   const list = node("ol", "journey-list");
   const mode = campaign.kind ?? campaign.request?.mode;
-  const phase = phaseIndex.get(campaign.phase) ?? 0;
-  const finished = ["measured", "shadow", "promoted", "rejected", "rolled_back"].includes(campaign.status);
-  for (const [index, [id, title, description]] of stages.entries()) {
-    if (mode === "code_mode_evidence" && index > phaseIndex.get("replay") && index > phase) continue;
+  const { phaseInfo } = processSnapshot(campaign);
+  for (const item of phaseInfo) {
+    if (item.id === "queue" || (mode === "code_mode_evidence" && item.id === "audit" && item.state === "skipped")) continue;
     const stage = node("li", "journey-step");
-    const reached = index < phase || (index === phase && finished);
-    stage.dataset.state = reached ? "done" : index === phase ? "current" : "pending";
+    stage.dataset.state = item.state === "recorded" ? "done"
+      : ["active", "blocked"].includes(item.state) ? "current" : "pending";
     if (stage.dataset.state === "current") stage.setAttribute("aria-current", "step");
-    const icon = node("span", "journey-marker", reached ? "✓" : String(index + 1));
+    const icon = node("span", "journey-marker", item.marker);
     icon.setAttribute("aria-hidden", "true");
     const info = node("div", "journey-info");
-    const outcome = mode === "code_mode_evidence" && id === "decision" ? "Consulter les verdicts vérifiés." : description;
-    info.append(node("strong", "", title), node("p", "detail-muted", outcome));
-    const label = reached ? ["Terminée", "good"] : index === phase ? statuses[campaign.status] ?? statuses.running : ["À venir", "neutral"];
-    stage.append(icon, info, badge(label));
+    const outcome = mode === "code_mode_evidence" && item.id === "decision" ? "Consulter les verdicts de la revue." : item.description;
+    info.append(node("strong", "", item.title), node("p", "detail-muted", outcome));
+    stage.append(icon, info, badge(item.label));
     list.append(stage);
   }
   block.append(list);
@@ -262,6 +281,171 @@ function pinnedRevisions(campaign) {
     rows.set(`${item.repository}/${item.pull_request}/${item.sha}`, item);
   }
   return [...rows.values()];
+}
+
+function processSnapshot(campaign) {
+  const events = Array.isArray(campaign?.events) ? campaign.events : [];
+  const groups = new Map(processStages.map(([id]) => [id, []]));
+  for (const event of events) {
+    const phase = ["queued", "runner_started"].includes(event.type) ? "queue" : event.phase;
+    groups.get(phase)?.push(event);
+  }
+  const mode = campaign?.kind ?? campaign?.request?.mode;
+  const current = campaign?.status === "queued" ? "queue" : campaign?.phase;
+  const currentIndex = processStages.findIndex(([id]) => id === current);
+  const inFlight = ["queued", "running", "prepared"].includes(campaign?.status);
+  const report = campaign?.report;
+  const retrieval = report?.retrieval;
+  const rows = campaign ? caseRows(campaign) : [];
+  const observed = new Set();
+  if (campaign && pinnedRevisions(campaign).length) observed.add("prepare");
+  if (rows.some((item) => item.before?.length)) observed.add("review");
+  if (retrieval?.triggered_cases > 0 || retrieval?.reads > 0 || rows.some((item) =>
+    [...(item.before ?? []), ...(item.after ?? [])].some((run) => run.resources?.length))) observed.add("evidence");
+  const evidenceReplays = report?.evaluation === "unscored" && Number.isInteger(retrieval?.retrieved_cases);
+  if (evidenceReplays ? retrieval.retrieved_cases > 0 : rows.some((item) => item.after?.length)) observed.add("replay");
+  if (report && report.status !== "prepared") observed.add("decision");
+  if (report?.status === "rolled_back") observed.add("audit");
+
+  const phaseInfo = processStages.map(([id, title, description], index) => {
+    const history = groups.get(id);
+    let state = "unknown";
+    if (id === current && campaign.status === "failed") state = "blocked";
+    else if (id === current && inFlight) state = "active";
+    else if (history.length || observed.has(id)) state = "recorded";
+    else if ((id === "audit" && mode === "code_mode_evidence") ||
+        (evidenceReplays && id === "evidence" && retrieval.triggered_cases === 0) ||
+        (evidenceReplays && id === "replay" && retrieval.retrieved_cases === 0)) state = "skipped";
+    else if (!campaign || (inFlight && index > currentIndex)) state = "pending";
+    const [label, tone, marker] = processStates[state];
+    const stepLabel = id === current && (["active", "blocked"].includes(state) ||
+        (state === "recorded" && ["decision", "audit"].includes(id)))
+      ? statusLabel(campaign.status, report) : [label, tone];
+    return { id, title, description, history, state, marker, label: stepLabel };
+  });
+  return { events, phaseInfo, current };
+}
+
+function processStagePanel(stage, campaign, options) {
+  const block = panel(stage.title, stage.description);
+  block.classList.add("process-stage");
+  block.id = "process-stage-detail";
+  block.querySelector("h2").id = "process-stage-heading";
+  block.setAttribute("aria-labelledby", "process-stage-heading");
+  const meta = node("div", "process-stage-meta");
+  meta.append(badge(stage.label));
+  const messages = {
+    skipped: { audit: "Le protocole Code Mode se termine après la comparaison des verdicts.",
+      evidence: "Le passage initial n’a demandé aucun fichier de preuve.",
+      replay: "Aucun fichier de preuve n’était disponible pour lancer un second passage." }[stage.id],
+    unknown: "Aucune trace disponible pour cette étape.",
+    recorded: "Cette étape est documentée dans les données de la campagne.",
+  };
+  const fallback = !campaign ? "Sélectionnez une campagne pour afficher les événements de cette étape."
+    : messages[stage.state] ?? "Le journal de cette étape apparaîtra à mesure que la campagne avance.";
+  block.append(meta, eventTimeline(stage.history, fallback));
+  const tab = { queue: "parcours", prepare: "parcours", review: "resultats", evidence: "preuves",
+    replay: "resultats", decision: "decision", audit: "decision" }[stage.id];
+  if (campaign && options.openTab) {
+    const labels = { parcours: "Ouvrir le journal complet", resultats: "Ouvrir les résultats",
+      preuves: "Ouvrir les preuves", decision: "Ouvrir la décision et l’audit" };
+    const actions = node("div", "process-stage-actions");
+    if (tab === "parcours" || campaign.report) actions.append(button(labels[tab], () => options.openTab(tab)));
+    if (actions.childElementCount) block.append(actions);
+  }
+  return block;
+}
+
+function processRunPanel(campaign, snapshot) {
+  const block = panel("Exécution de la campagne");
+  block.classList.add("process-run-summary");
+  if (!campaign) {
+    block.append(empty("Créez une campagne ou importez un rapport pour afficher son exécution."));
+    return block;
+  }
+  const { events, current, phaseInfo } = snapshot;
+  const report = campaign.report;
+  const failure = events.findLastIndex((event) => event.type === "runner_failed");
+  const resumed = failure >= 0 && events.slice(failure + 1).some((event) => event.type === "progress");
+  const nativeLaunch = events.some((event) => event.type === "agent_started");
+  const fromWorker = events.some((event) => event.type === "runner_started");
+  const hasProgress = events.some((event) => event.type === "progress");
+  const execution = resumed ? "Reprise depuis une session Codex" : fromWorker ? "Worker Codex"
+    : hasProgress ? "Session Codex" : report ? "Rapport importé" : "En attente de prise en charge";
+  const facts = [
+    ["Statut", badge(statusLabel(campaign.status, report))],
+    ["Dernière étape", phaseInfo.find((step) => step.id === current)?.title],
+    ["Protocole", (campaign.kind ?? campaign.request?.mode) === "code_mode_evidence" ? "Code Mode" : "Autocorrection"],
+    ["Prise en charge", execution],
+    ["Sous-agents", nativeLaunch ? "Démarrage automatique consigné" : "Aucun démarrage automatique consigné"],
+  ];
+  if (Number.isFinite(report?.retrieval?.reads)) {
+    facts.push(["Fichiers lus en Code Mode", valueLabel(report.retrieval.reads)]);
+  }
+  if (report?.evaluation === "unscored") facts.push(["Qualité des verdicts", "Sans cas de référence"]);
+  const list = node("dl", "process-summary-list");
+  for (const [label, value] of facts) {
+    if (value === undefined) continue;
+    const row = node("div");
+    const detail = node("dd");
+    detail.append(value);
+    row.append(node("dt", "", label), detail);
+    list.append(row);
+  }
+  block.append(list);
+  if (campaign.status === "failed" && events[failure]?.detail) {
+    block.append(node("p", "detail-notice process-failure", events[failure].detail));
+  }
+  return block;
+}
+
+export function renderProcess(campaign, options = {}) {
+  const snapshot = processSnapshot(campaign);
+  const { phaseInfo, current } = snapshot;
+  const campaignId = campaign?.id ?? "";
+  const defaultStage = phaseInfo.find((stage) => stage.id === current) ?? phaseInfo[0];
+  const root = node("div", "process-view detail-stack");
+  const block = panel("De la demande à l’audit", "Sélectionnez une étape pour consulter les actions consignées et leurs résultats.");
+  block.classList.add("process-flow");
+  const steps = node("ol", "process-steps");
+  steps.setAttribute("role", "list");
+  const detail = node("div", "process-detail-grid");
+  const stageSlot = node("div", "process-stage-slot");
+  const select = (id) => {
+    for (const control of steps.querySelectorAll("button")) {
+      control.setAttribute("aria-pressed", String(control.dataset.processStep === id));
+    }
+    stageSlot.replaceChildren(processStagePanel(phaseInfo.find((stage) => stage.id === id), campaign, options));
+  };
+  for (const stage of phaseInfo) {
+    const row = node("li", "process-step");
+    row.dataset.state = stage.state;
+    const control = button("", () => {
+      processSelection.set(campaignId, stage.id);
+      select(stage.id);
+    }, "process-node");
+    control.dataset.processStep = stage.id;
+    control.setAttribute("aria-controls", "process-stage-detail");
+    if (["active", "blocked"].includes(stage.state)) control.setAttribute("aria-current", "step");
+    const marker = node("span", "process-marker", stage.marker);
+    marker.setAttribute("aria-hidden", "true");
+    const copy = node("span", "process-node-copy");
+    copy.append(node("span", "process-node-title", stage.title), badge(stage.label));
+    control.append(marker, copy);
+    row.append(control);
+    steps.append(row);
+  }
+  const follow = button("Suivre la dernière étape", () => {
+    processSelection.delete(campaignId);
+    select(defaultStage.id);
+  });
+  follow.dataset.processFollow = "";
+  if (campaign) block.querySelector(".detail-panel-header").append(follow);
+  select(processSelection.get(campaignId) ?? defaultStage.id);
+  block.append(steps);
+  detail.append(stageSlot, processRunPanel(campaign, snapshot));
+  root.append(block, detail);
+  return root;
 }
 
 function revisionPanel(campaign) {
@@ -700,6 +884,7 @@ export function renderCampaign(container, campaign, options = {}) {
   ].filter(Boolean);
   if (facts.length) summary.append(node("p", "detail-muted", facts.join(" · ")));
   const actions = node("div", "campaign-actions");
+  if (options.processPath) actions.append(link("Voir le processus", options.processPath, "detail-button"));
   if (campaign.report) actions.append(link("Exporter le rapport", apiPath(campaign, "report"), "detail-button detail-button-primary"));
   if (options.refresh) actions.append(button("Actualiser", options.refresh));
   heading.append(summary, actions);
