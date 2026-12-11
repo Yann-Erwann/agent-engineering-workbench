@@ -147,3 +147,11 @@ Créer une campagne en indiquant son objectif, son mode et les révisions de PR 
 Les demandes, événements et rapports sont conservés dans `.workbench/dashboard/`, un dossier ignoré par Git. La base du dashboard et les exports autonomes s’écrivent hors du dépôt ou dans un emplacement ignoré. Pour ouvrir un aperçu local avec l’historique chargé, générer un `index.html` avec `python3 -m factory dashboard-export --output .workbench/preview/index.html`. La copie embarque les campagnes, les styles et les scripts, et conserve ses propres changements dans le navigateur.
 
 Le [parcours de campagne](.agents/skills/skill-workshop/references/dashboard.md) décrit les commandes de suivi et l’intégration avec les workflows Code Mode et autocorrection.
+
+## Licence
+
+Le projet est distribué sous la licence [GNU Affero General Public License, version 3 uniquement (AGPL-3.0-only)](LICENSE), sauf mention de licence distincte applicable à certains contenus.
+
+Copyright (c) 2026 Yann-Erwann Le Calvez, pour ses contributions originales.
+
+Une licence commerciale distincte pourra être envisagée sur demande, sous réserve de disposer des droits nécessaires. Cette mention n'accorde aucun droit supplémentaire par rapport à la licence AGPL-3.0-only. Pour toute demande, contacter le mainteneur du projet.
