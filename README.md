@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="./assets/branding/logo.webp" alt="Agent Engineering Workbench" width="220" />
+  <img src="./assets/branding/logo.png" alt="Agent Engineering Workbench" width="400" />
 </div>
 
 # Agent Engineering Workbench
