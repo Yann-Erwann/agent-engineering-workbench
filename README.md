@@ -1,3 +1,7 @@
+<div align="center">
+  <img src="./assets/branding/logo.webp" alt="Agent Engineering Workbench" width="220" />
+</div>
+
 # Agent Engineering Workbench
 
 [![License: AGPL-3.0-only](https://img.shields.io/badge/license-AGPL--3.0--only-blue)](LICENSE) [![Commercial license: on request](https://img.shields.io/badge/commercial%20license-on%20request-orange)](LICENSE-COMMERCIAL.md)
