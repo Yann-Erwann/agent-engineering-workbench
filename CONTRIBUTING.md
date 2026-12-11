@@ -16,7 +16,7 @@ Utiliser `<type>/<short-description>`. Si une issue GitHub existe, utiliser `<ty
 
 ## Licence et contributions externes
 
-Le code du projet est distribué sous [AGPL-3.0-only](LICENSE), sauf indication contraire applicable à certains contenus. Le modèle de double licence est décrit dans [COMMERCIAL-LICENSE.md](COMMERCIAL-LICENSE.md).
+Le code du projet est distribué sous [AGPL-3.0-only](LICENSE), sauf indication contraire applicable à certains contenus. Le modèle de double licence est décrit dans [LICENSE-COMMERCIAL.md](LICENSE-COMMERCIAL.md).
 
 Avant d'intégrer une contribution externe dans le périmètre destiné à une double licence, le mainteneur vérifie sa provenance, les droits détenus par le contributeur et les licences des éléments tiers. Une autorisation écrite distincte couvrant les droits nécessaires à la licence commerciale doit être obtenue lorsque ces droits ne sont pas déjà détenus. À défaut, ne pas intégrer la contribution à ce périmètre.
 
