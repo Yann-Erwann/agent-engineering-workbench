@@ -148,10 +148,15 @@ Les demandes, événements et rapports sont conservés dans `.workbench/dashboar
 
 Le [parcours de campagne](.agents/skills/skill-workshop/references/dashboard.md) décrit les commandes de suivi et l’intégration avec les workflows Code Mode et autocorrection.
 
-## Licence
+## Double licence
 
 Le projet est distribué sous la licence [GNU Affero General Public License, version 3 uniquement (AGPL-3.0-only)](LICENSE), sauf mention de licence distincte applicable à certains contenus.
 
 Copyright (c) 2026 Yann-Erwann Le Calvez, pour ses contributions originales.
 
-Une licence commerciale distincte pourra être envisagée sur demande, sous réserve de disposer des droits nécessaires. Cette mention n'accorde aucun droit supplémentaire par rapport à la licence AGPL-3.0-only. Pour toute demande, contacter le mainteneur du projet.
+Le modèle de double licence prévoit deux voies :
+
+- **Open source (AGPL-3.0-only)** : utilisation, modification et redistribution, y compris commerciales, dans le respect de l'AGPL.
+- **Licence commerciale distincte** : conditions propriétaires négociables par contrat écrit, pour les composants et usages dont les droits peuvent être concédés.
+
+Consulter la [politique de double licence et les modalités de demande commerciale](COMMERCIAL-LICENSE.md). Aucun droit supplémentaire n'est accordé en l'absence de contrat signé.

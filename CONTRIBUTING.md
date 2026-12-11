@@ -13,3 +13,11 @@ Avant chaque commit, examiner les fichiers retenus, lancer les vérifications ad
 ## Branches
 
 Utiliser `<type>/<short-description>`. Si une issue GitHub existe, utiliser `<type>/<issue-number>-<short-description>` avec son numéro réel. Avant toute fusion, vérifier les résultats de l’évaluation et faire relire les changements au corpus de référence.
+
+## Licence et contributions externes
+
+Le code du projet est distribué sous [AGPL-3.0-only](LICENSE), sauf indication contraire applicable à certains contenus. Le modèle de double licence est décrit dans [COMMERCIAL-LICENSE.md](COMMERCIAL-LICENSE.md).
+
+Avant d'intégrer une contribution externe dans le périmètre destiné à une double licence, le mainteneur vérifie sa provenance, les droits détenus par le contributeur et les licences des éléments tiers. Une autorisation écrite distincte couvrant les droits nécessaires à la licence commerciale doit être obtenue lorsque ces droits ne sont pas déjà détenus. À défaut, ne pas intégrer la contribution à ce périmètre.
+
+Une contribution, une pull request ou une signature DCO ne constitue pas à elle seule une autorisation de redistribution sous licence propriétaire. Le texte présent n'opère aucune cession de droits. Le mainteneur doit définir et valider l'accord applicable avant d'accepter des contributions nécessitant cette autorisation.
