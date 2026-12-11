@@ -1,5 +1,7 @@
 # Agent Engineering Workbench
 
+[![License: AGPL-3.0-only](https://img.shields.io/badge/license-AGPL--3.0--only-blue)](LICENSE) [![Commercial license: on request](https://img.shields.io/badge/commercial%20license-on%20request-orange)](LICENSE-COMMERCIAL.md)
+
 Prototype local pour faire évoluer un skill à partir de mesures et d’incidents. Le premier scénario interroge un jeu de commandes fictives. Il compare deux façons de récupérer les mêmes résultats, avec vérification par rapport aux réponses attendues.
 
 ## Plan du prototype
@@ -159,4 +161,4 @@ Le modèle de double licence prévoit deux voies :
 - **Open source (AGPL-3.0-only)** : utilisation, modification et redistribution, y compris commerciales, dans le respect de l'AGPL.
 - **Licence commerciale distincte** : conditions propriétaires négociables par contrat écrit, pour les composants et usages dont les droits peuvent être concédés.
 
-Consulter la [politique de double licence et les modalités de demande commerciale](COMMERCIAL-LICENSE.md). Aucun droit supplémentaire n'est accordé en l'absence de contrat signé.
+Consulter la [politique de double licence et les modalités de demande commerciale](LICENSE-COMMERCIAL.md). Aucun droit supplémentaire n'est accordé en l'absence de contrat signé.
