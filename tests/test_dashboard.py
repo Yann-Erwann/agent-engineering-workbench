@@ -1,6 +1,7 @@
 import json
 import subprocess
 import unittest
+from base64 import b64decode
 from http.client import HTTPResponse
 from io import BytesIO
 from pathlib import Path
@@ -176,6 +177,15 @@ class DashboardTests(unittest.TestCase):
         self.assertIn("<style>", html)
         self.assertIn(".app-shell", html)
         self.assertIn("function renderCampaign(", html)
+        for attribute, mime, filename in (
+            ("src", "image/webp", "aew.webp"),
+            ("href", "image/png", "favicon.png"),
+        ):
+            prefix = f'{attribute}="data:{mime};base64,'
+            self.assertIn(prefix, html)
+            encoded = html.split(prefix, 1)[1].split('"', 1)[0]
+            asset = Path(__file__).resolve().parents[1] / "factory" / "dashboard_ui" / filename
+            self.assertEqual(b64decode(encoded, validate=True), asset.read_bytes())
         self.assertNotIn('rel="stylesheet" href=', html)
         self.assertNotIn('src="/app.js"', html)
         self.assertNotIn('src="./app.js"', html)

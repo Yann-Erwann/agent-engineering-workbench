@@ -4,6 +4,9 @@ const view = document.querySelector("#main-view");
 const shell = document.querySelector("#app-shell");
 const menu = document.querySelector("#mobile-menu");
 const breadcrumbs = document.querySelector("#breadcrumbs");
+const workspaceLink = link("", "#/");
+workspaceLink.setAttribute("aria-label", "Espace de travail");
+workspaceLink.append(document.querySelector(".brand-mark").cloneNode(), node("span", "", "Espace de travail"));
 const newDialog = document.querySelector("#new-dialog");
 const importDialog = document.querySelector("#import-dialog");
 const newForm = document.querySelector("#new-form");
@@ -120,7 +123,7 @@ function navigation(route, campaign) {
   crumb.setAttribute("aria-current", "page");
   const division = node("span", "breadcrumb-separator", "/");
   division.setAttribute("aria-hidden", "true");
-  breadcrumbs.replaceChildren(link("Espace de travail", "#/"), division, crumb);
+  breadcrumbs.replaceChildren(workspaceLink, division, crumb);
   document.title = `${label} · Workbench`;
 }
 
