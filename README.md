@@ -6,41 +6,148 @@
 
 [![License: AGPL-3.0-only](https://img.shields.io/badge/license-AGPL--3.0--only-blue)](LICENSE) [![Commercial license: on request](https://img.shields.io/badge/commercial%20license-on%20request-orange)](LICENSE-COMMERCIAL.md)
 
-Prototype local pour faire évoluer un skill à partir de mesures et d’incidents. Le premier scénario interroge un jeu de commandes fictives. Il compare deux façons de récupérer les mêmes résultats, avec vérification par rapport aux réponses attendues.
+**Comment réduire les fausses alertes sans manquer de vrais défauts ?** Agent Engineering Workbench est un prototype local qui compare deux versions d’une consigne de revue de code. Il rejoue les mêmes cas, confronte les verdicts à des preuves indépendantes et indique si la nouvelle consigne peut remplacer la version stable.
 
-## Plan du prototype
+## Démonstration · La revue de code à deux agents
 
-1. **Construire le skill.** Écrire la spécification dans `spec.md` et en générer un `SKILL.md` qui fixe l’objectif, les actions permises et la stratégie de requête.
-2. **Exécuter et mesurer.** Rejouer les mêmes cas en mode standard et avec le skill. Comparer les résultats attendus, les appels d’outil, les lignes renvoyées et les octets JSON transmis.
-3. **Évaluer.** Signaler une sortie incorrecte par un code de retour en échec. Conserver un rapport JSON détaillé pour repérer les écarts et vérifier les gains de volume à exactitude égale.
-4. **Améliorer.** Enregistrer un incident avec son cas reproductible, produire une proposition de régression hors du corpus de référence, puis la rejouer. Après revue humaine, intégrer la proposition au corpus via Git.
+https://github.com/user-attachments/assets/72e645e6-26d8-49ba-85ca-5ee3eee29ca6
 
-La première version utilise Python et un outil de données simulé. Le volume JSON est une mesure locale. Un second jalon pourra intégrer un vrai outil et mesurer les tokens, la latence et le coût par scénario.
+*2 min 46 · Français · Voix générée par IA avec Cedar · Interface du projet et données fictives*
 
-Les conventions de travail sont dans [CONTRIBUTING.md](CONTRIBUTING.md).
+Un client commande les cinq derniers articles en stock. La boutique doit accepter la commande. **L’agent de revue** soupçonne un refus. **L’agent de vérification** consulte le code et le résultat du test. Le test montre que la commande est acceptée. C’est une fausse alerte.
 
-## Générer le skill
+L’agent propose de préciser son *skill*, le fichier qui décrit ses consignes de revue. Il devra vérifier le cas où la quantité demandée est égale au stock avant de signaler un défaut. Le code de la boutique reste inchangé.
 
-Depuis la racine du dépôt, avec Python 3.10 ou plus récent et sans dépendances tierces.
+| Résultat sur quatre cas fictifs | Consigne initiale | Consigne proposée |
+| --- | ---: | ---: |
+| Fausses alertes | 2 | 0 |
+| Détections de défauts connus | 4 | 4 |
+| Défauts connus manqués | 0 | 0 |
+
+Les quatre détections correspondent à **deux défauts repérés lors de deux passages**. Dans un autre cas, la boutique refuse réellement la commande à tort. Les deux versions de l’agent le signalent.
+
+**Décision de la démonstration — maintien en observation.** Les tests locaux sont concluants. La validation sur des pull requests (PR) réelles dans au moins deux dépôts reste à faire. La consigne stable reste active.
+
+[Rejouer un exemple en local](#rejouer-un-exemple-en-local) · [Lancer une campagne](#lancer-une-campagne) · [Comprendre la décision](#comprendre-la-décision) · [Explorer les autres outils](#explorer-les-autres-outils)
+
+## Rejouer un exemple en local
+
+Cet essai nécessite **Python 3.10 ou plus récent** et un terminal Unix (macOS, Linux ou WSL). Après avoir cloné le dépôt, vous pouvez vérifier le cas de stock hors ligne, sans compte ni appel à un modèle.
+
+```sh
+git clone https://github.com/Yann-Erwann/agent-engineering-workbench.git
+cd agent-engineering-workbench
+```
+
+Depuis la racine du dépôt, installez le kit dans un dossier temporaire. Cette étape fournit notamment le module de comparaison `score.py`.
+
+```sh
+demo=$(mktemp -d)
+python3 -m factory install-kit --target "$demo"
+tool="$demo/.agents/skills/skill-workshop/scripts/papercut.py"
+
+incident=$(python3 "$tool" record \
+  --submission examples/papercuts/boundary.json --workspace "$demo/cases")
+candidate=$(python3 "$tool" propose \
+  --incident "$incident" --workspace "$demo/cases")
+python3 "$tool" check --candidate "$candidate" \
+  --findings examples/papercuts/boundary-replay.json
+```
+
+Le résultat attendu est `"status": "pass"`. Le programme compare le [signalement initial](examples/papercuts/boundary.json) et le [rejeu fourni](examples/papercuts/boundary-replay.json) à la réponse attendue. Seul le signalement initial contient la fausse alerte. Le cas reste en attente de revue (`pending_review`). Cet essai reproduit un seul cas et ne modifie aucune consigne active.
+
+## Lancer une campagne
+
+Le tableau de bord fonctionne en local. Pour traiter automatiquement les PR, il faut aussi **Git**, **GitHub CLI** (`gh`) et **Codex CLI** (`codex`). Authentifiez `gh` et `codex` avant de lancer le traitement. Codex doit prendre en charge `multi_agent_v2` et la machine doit pouvoir joindre GitHub et le service utilisé par Codex.
+
+**Premier terminal** — démarrez le tableau de bord depuis la racine du dépôt.
+
+```sh
+python3 -m factory dashboard
+```
+
+**Second terminal** — depuis la même racine, démarrez le service qui traite la file des campagnes.
+
+```sh
+python3 -m factory dashboard-worker
+```
+
+1. Ouvrez [le tableau de bord local](http://127.0.0.1:3000) et cliquez sur **Nouvelle campagne**.
+2. Donnez un nom à la campagne et formulez l’objectif. Par exemple, « Réduire les fausses alertes sans manquer les commandes refusées à tort ».
+3. Choisissez **Autocorrection · avant / après** et le nombre de répétitions par variante. Le mode **Code Mode · récupération de preuves** permet aussi de mesurer l’effet d’un complément de contexte sur les verdicts.
+4. Pour chaque PR, indiquez le dépôt `propriétaire/nom`, son numéro et le SHA complet de son dernier commit. Cliquez sur **Préparer la campagne**.
+5. Suivez les étapes dans **Parcours**. Consultez **Résultats**, **Preuves** et **Décision** pour examiner les constats et les contrôles disponibles.
+
+Le service vérifie la révision GitHub, lance les sous-agents en lecture seule et récupère les fichiers demandés pour les vérifications complémentaires. **Le rapport rejoint automatiquement la campagne.** Le bouton **Importer** sert à rattacher un rapport déjà disponible. Les agents ne publient aucun commentaire sur les PR examinées.
+
+> Le rapport automatique contient les verdicts et leurs preuves. Son état initial est `unscored`. Pour compter les fausses alertes et statuer sur une correction, il faut une référence indépendante et le protocole d’évaluation ci-dessous.
+
+Le [guide du tableau de bord](.agents/skills/skill-workshop/references/dashboard.md) détaille les options `--once`, `--timeout`, l’exécution dans une session Codex et l’export HTML.
+
+## Comprendre la décision
+
+Dans une session Codex ouverte sur ce dépôt, demandez à `$skill-workshop` d’exécuter le [protocole d’autocorrection](.agents/skills/skill-workshop/references/autocorrect.md). Une preuve indépendante doit d’abord confirmer l’incident. L’agent propose alors une modification ciblée de ses consignes.
+
+La comparaison utilise les mêmes cas, le même modèle et le même budget pour les deux versions. Chaque passage est confié à un nouvel agent qui ignore les réponses de référence et les sorties des autres passages. Le nombre de sous-agents dépend donc des cas et des répétitions. La vidéo présente les deux rôles de revue et de vérification.
+
+| Décision | Ce qui la déclenche | Effet sur les revues suivantes |
+| --- | --- | --- |
+| Rejet | La nouvelle consigne produit une fausse alerte confirmée ou manque un défaut connu. | La consigne stable reste active. |
+| Observation | Aucun motif de rejet, mais il manque une preuve ou un contrôle. | La proposition reste disponible pour une nouvelle campagne. |
+| Activation | Tous les contrôles réussissent et la version de départ est toujours active. | Le moteur applique la nouvelle consigne. |
+
+Pour activer la correction, il faut notamment reproduire la fausse alerte initiale, détecter un défaut distinct servant de témoin et vérifier des PR inédites, avec et sans défaut, dans au moins deux dépôts réels. Les verdicts doivent être concluants.
+
+Après activation, si un audit confirme une fausse alerte ou un défaut manqué, le moteur rétablit la version précédente tant que la consigne concernée est encore active. Le journal conserve la décision et son motif.
+
+## Explorer les autres outils
+
+<details>
+<summary><strong>Installer les deux skills Codex dans un autre projet</strong></summary>
+
+```sh
+python3 -m factory install-kit --target /chemin/vers/le-projet
+```
+
+Le dossier cible doit déjà exister. Le kit y installe `skill-workshop`, `silent-code-review` et le comparateur Python sous `.agents/skills/`. Une installation identique peut être rejouée. L’installation s’arrête si un skill existant diffère.
+
+Dans Codex, ouvrez le projet cible et indiquez à `$skill-workshop` la tâche, les révisions et le résultat attendu. Le [modèle de spécification](.agents/skills/skill-workshop/references/spec-template.md) aide à définir les critères de réussite.
+
+</details>
+
+<details>
+<summary><strong>Comparer une revue avec et sans skill</strong></summary>
+
+Le [paquet de revue](examples/shadow-review/review-packet.json) contient trois petits diffs synthétiques, chacun accompagné de son exigence fonctionnelle. Confier le paquet à deux sous-agents Codex neufs avec le même modèle et la même consigne. Le premier lit uniquement le paquet. Le second lit aussi les [consignes du skill](examples/shadow-review/skill.md). Conserver le fichier de référence hors du contexte des deux sous-agents et ne publier aucun commentaire sur les PR examinées.
+
+Demander un tableau JSON contenant un objet par cas. Chaque objet associe le `case_id` à un tableau `findings`. Chaque constat indique le chemin relatif du nouveau fichier (`path`), la ligne (`line`), la catégorie (`category`, ici `correctness`) et, si utile, un résumé (`summary`). Renvoyer un tableau vide pour un cas sans constat.
+
+```sh
+python3 -m factory shadow-review --findings .workbench/review-baseline.json
+python3 -m factory shadow-review --findings .workbench/review-skill.json
+```
+
+Le rapport rapproche les constats par cas, chemin, ligne et catégorie. Il distingue les constats concordants, les constats sans correspondance et les défauts de référence manqués. Les constats sans correspondance restent à examiner, puisqu’une référence peut être incomplète. La précision est calculée sur les constats émis et le rappel sur les défauts de référence. Une mesure sans dénominateur est indiquée par `null`.
+
+Pour tester sur des PR réelles, conserver le diff exact vu par l’agent et établir la référence à partir des revues humaines et des corrections confirmées. La commande accepte cette référence via `--reference`.
+
+Le [protocole de revue](.agents/skills/skill-workshop/references/protocol.md) décrit le format des entrées et les passages à l’aveugle. Le [guide des signalements](.agents/skills/skill-workshop/references/papercuts.md) explique comment transformer une erreur confirmée en cas de régression.
+
+</details>
+
+<details>
+<summary><strong>Mesurer le volume de données transmis par un outil simulé</strong></summary>
+
+Le [scénario de commandes fictives](spec.md) mesure l’effet d’un filtrage effectué directement par l’outil. Le mode standard récupère toutes les lignes avant de les filtrer. Le skill demande uniquement les lignes et les champs utiles.
 
 ```sh
 python3 -m factory build-skill
-cat .workbench/SKILL.md
+python3 -m factory evaluate --skill .workbench/SKILL.md
 ```
 
-Le fichier est généré à partir de [spec.md](spec.md). Les sorties locales dans `.workbench/` sont ignorées par Git.
+Avec les [trois cas fournis](examples/cases), les deux modes rendent trois réponses correctes. L’outil renvoie **677 octets** en mode standard et **151 octets** avec le skill. Cette mesure porte sur du JSON compact en UTF-8. Les tokens, le coût et la latence d’un modèle se mesurent séparément.
 
-## Comparer les deux modes
-
-```sh
-python3 -m factory evaluate --skill .workbench/SKILL.md > .workbench/report.json
-```
-
-Le corpus dans [examples/cases](examples/cases) contient les données, le filtre (`where`), la liste des champs (`fields`) et la réponse de référence (`expected`). La commande sans `--skill` exécute uniquement le mode standard.
-
-Le rapport compare le nombre de cas corrects, le nombre d’appels, les lignes transmises et la taille des réponses en JSON compact UTF-8. Le mode standard récupère toutes les lignes avant d’appliquer la requête. Le mode skill applique la même requête sur l’outil simulé et transmet la réponse projetée. Un résultat incorrect dans l’un des modes produit un rapport et un code de sortie `1`. Une entrée invalide produit un code de sortie `2`.
-
-## Préparer une régression depuis un incident
+Sans `--skill`, la commande évalue uniquement le mode standard. Une réponse incorrecte donne le code de sortie `1`. Une entrée invalide donne le code `2`.
 
 L’exemple simule un incident où un filtre sur `null` a aussi renvoyé une commande dont le champ était absent.
 
@@ -56,7 +163,10 @@ python3 -m factory evaluate --cases "$(dirname "$candidate")" --skill .workbench
 
 Le signalement conserve le cas tel qu’il était à l’enregistrement. La proposition est écrite dans `.workbench/candidates/`. Vérifier le résultat attendu, puis ajouter le JSON à `examples/cases/` dans une branche dédiée si la revue l’approuve. Le corpus de référence est évalué indépendamment du dossier de propositions.
 
-## Évaluer de vraies lectures GitHub
+</details>
+
+<details>
+<summary><strong>Comparer des lectures GitHub et mesurer les appels à un modèle</strong></summary>
 
 Fournir un corpus JSON de PR publiques avec leurs réponses attendues. Le mode standard récupère la réponse REST complète. Le mode skill sélectionne les champs attendus dans une requête GraphQL de lecture. Les deux modes vérifient les mêmes valeurs, avec `closed` pour une PR fusionnée.
 
@@ -82,77 +192,32 @@ La taille des fichiers exportés mesure le volume des données fournies aux sous
 
 Ajouter `--model "$WORKBENCH_MODEL"` à la commande avec un modèle compatible avec les sorties structurées, une clé `OPENAI_API_KEY` et un accès réseau à `api.openai.com`. Le modèle reçoit la même consigne et le même schéma de sortie dans les deux modes. Le rapport enregistre les tokens d’entrée, de cache et de sortie remontés par l’API ainsi que la durée de l’appel au modèle. Pour calculer le coût estimé, fournir `--prices INPUT CACHED OUTPUT` avec les trois tarifs réels en dollars par million de tokens. Ces mesures concernent les appels à l’API OpenAI.
 
-## Rejouer une revue silencieuse dans Codex
+</details>
 
-Le [paquet de revue](examples/shadow-review/review-packet.json) contient trois petits diffs synthétiques, chacun accompagné de son exigence fonctionnelle. Confier le paquet à deux sous-agents Codex neufs avec le même modèle et la même consigne. Le premier lit uniquement le paquet. Le second lit aussi les [consignes du skill](examples/shadow-review/skill.md). Conserver le fichier de référence hors du contexte des deux sous-agents et ne publier aucun commentaire sur les PR examinées.
+<details>
+<summary><strong>Suivre les preuves lues et exporter le tableau de bord</strong></summary>
 
-Demander un tableau JSON contenant un objet par cas. Chaque objet associe le `case_id` à un tableau `findings`. Chaque constat indique le chemin relatif du nouveau fichier (`path`), la ligne (`line`), la catégorie (`category`, ici `correctness`) et, si utile, un résumé (`summary`). Renvoyer un tableau vide pour un cas sans constat.
+Le [guide Code Mode](.agents/skills/skill-workshop/references/code-mode.md) décrit la capture des données Git à une révision précise, les lectures ciblées et le rejeu avec les preuves manquantes. La trace locale indique le volume d’octets transmis à chaque appel.
 
-```sh
-python3 -m factory shadow-review --findings .workbench/review-baseline.json
-python3 -m factory shadow-review --findings .workbench/review-skill.json
-```
-
-Le rapport rapproche les constats par cas, chemin, ligne et catégorie. Il distingue les constats concordants, les constats sans correspondance et les défauts de référence manqués. Les constats sans correspondance restent à examiner, puisqu’une référence peut être incomplète. La précision est calculée sur les constats émis et le rappel sur les défauts de référence. Une mesure sans dénominateur est indiquée par `null`.
-
-Pour tester sur des PR réelles, conserver le diff exact vu par l’agent et établir la référence à partir des revues humaines et des corrections confirmées. La commande accepte cette référence via `--reference`.
-
-## Installer le kit Codex dans un projet
-
-Depuis la racine de ce dépôt, avec Python 3.10 ou plus récent.
+Les demandes, les événements et les rapports sont conservés dans `.workbench/dashboard/`, ignoré par Git. Pour créer un aperçu autonome avec l’historique chargé, exécutez la commande suivante.
 
 ```sh
-python3 -m factory install-kit --target /chemin/vers/le-projet
+python3 -m factory dashboard-export --output .workbench/preview/index.html
 ```
 
-Le kit installe `skill-workshop`, `silent-code-review` et un scoreur Python autonome sous `.agents/skills/` dans le projet choisi. Une installation identique peut être rejouée. Une version différente déjà présente est signalée afin que son contenu reste disponible pour comparaison.
+L’export contient les rapports. Vérifiez leur contenu avant de le partager. L’aperçu conserve ses propres changements dans le navigateur.
 
-Dans une session Codex ouverte sur le projet cible, invoquer `$skill-workshop` avec la tâche, les révisions à comparer et le résultat attendu. Le [modèle de spec](.agents/skills/skill-workshop/references/spec-template.md) aide à figer les critères. Le [protocole](.agents/skills/skill-workshop/references/protocol.md) décrit le paquet, les passages à l’aveugle, la commande de score et la revue des preuves. Le même atelier compare un mode sans skill à un mode avec skill, ou deux révisions d’un skill. La délégation utilise les sous-agents Codex de la session.
+Dans Codex Cloud, pour afficher le tableau de bord en direct, ajoutez le port `3000` aux **HTTP Previews** de l’environnement, appliquez la configuration au fil, puis lancez `python3 -m factory dashboard --host 0.0.0.0`.
+
+</details>
+
+## Contribuer
+
+Consultez les [conventions du projet](CONTRIBUTING.md) et lancez la suite de tests depuis la racine.
 
 ```sh
-cd /chemin/vers/le-projet
-python3 .agents/skills/skill-workshop/scripts/score.py \
-  --reference /chemin/vers/reference.json \
-  --findings /chemin/vers/findings.json
+python3 -m unittest discover -s tests
 ```
-
-## Transformer un signalement Codex en cas de régression
-
-Après avoir confirmé une erreur de revue à partir d’une preuve indépendante, la transmettre au même sous-agent. Il conserve sa sortie d’origine et propose un résultat attendu et une modification ciblée du skill. Le [guide des signalements](.agents/skills/skill-workshop/references/papercuts.md) décrit le format JSON et les trois commandes du kit installé.
-
-- `record` enregistre le signalement avec un identifiant unique.
-- `propose` prépare un paquet et une référence candidats dans un dossier isolé.
-- `check` vérifie que la sortie initiale révèle l’erreur et qu’un nouveau sous-agent la corrige au rejeu.
-
-Dans le flux manuel, un rejeu réussi laisse le candidat en attente de revue.
-
-Le [signalement synthétique sur une borne de stock](examples/papercuts/boundary.json) et sa [sortie de rejeu](examples/papercuts/boundary-replay.json) permettent d’essayer le workflow avec des données fictives.
-
-## Autocorriger les fausses alertes en Shadow Review
-
-Demander à Codex d’exécuter la [boucle autonome](.agents/skills/skill-workshop/references/autocorrect.md) avec `$skill-workshop`. Un sous-agent propose une correction à partir d’une fausse alerte confirmée par une preuve indépendante. Des agents neufs comparent la version stable et le candidat sur les mêmes cas, dont un témoin positif et un corpus de validation sur des PR réelles de plusieurs dépôts. La décision et les versions actives sont conservées dans l’espace de travail du kit.
-
-Le [dashboard d’autocorrection](.agents/skills/skill-workshop/references/autocorrect-dashboard.html) ouvre le rapport JSON local et permet d’inspecter les verdicts par dépôt, PR et replay, les preuves et les décisions. L’atelier peut être relancé sur un audit ou un signalement ultérieur.
-
-## Lire les résultats d’outils en Code Mode
-
-Le [guide Code Mode](.agents/skills/skill-workshop/references/code-mode.md) décrit les lectures du kit installé. `code_capture.py` exécute des lectures Git sur des commits identifiés et écrit chaque résultat dans un fichier. `code_read.py` donne aux sous-agents un catalogue, puis la ressource ou la plage de lignes qu’ils demandent. Une trace locale enregistre les octets transmis à chaque appel.
-
-Pour une Shadow Review, `$skill-workshop` peut aussi [récupérer automatiquement les preuves manquantes](.agents/skills/skill-workshop/references/code-mode.md#compléter-automatiquement-une-preuve-manquante). Le plan sélectionne les sources préautorisées à partir des premiers verdicts. Un sous-agent indépendant rejoue les cas enrichis et le rapport compare la qualité des verdicts, la couverture et le volume de preuves lu.
-
-## Suivre une campagne dans le dashboard
-
-```sh
-python3 -m factory dashboard
-```
-
-Le tableau de bord écoute sur `127.0.0.1:3000` par défaut et se sert à la racine et sous `/index.html`. Pour un aperçu privé dans Codex Cloud, ajouter le port `3000` sous **Edit Environment → HTTP Previews**, appliquer la configuration au chat et démarrer le serveur avec `python3 -m factory dashboard --host 0.0.0.0`.
-
-Créer une campagne en indiquant son objectif, son mode et les révisions de PR à comparer. Dans un second terminal, `python3 -m factory dashboard-worker` confie les demandes de la file à des sous-agents Codex et rattache leurs rapports. Le worker utilise Codex CLI et `gh` authentifiés. Une session Codex avec `$skill-workshop` peut aussi traiter manuellement une demande ou importer un rapport existant.
-
-Les demandes, événements et rapports sont conservés dans `.workbench/dashboard/`, un dossier ignoré par Git. La base du dashboard et les exports autonomes s’écrivent hors du dépôt ou dans un emplacement ignoré. Pour ouvrir un aperçu local avec l’historique chargé, générer un `index.html` avec `python3 -m factory dashboard-export --output .workbench/preview/index.html`. La copie embarque les campagnes, les styles et les scripts, et conserve ses propres changements dans le navigateur.
-
-Le [parcours de campagne](.agents/skills/skill-workshop/references/dashboard.md) décrit les commandes de suivi et l’intégration avec les workflows Code Mode et autocorrection.
 
 ## Double licence
 
