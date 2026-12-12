@@ -58,14 +58,12 @@ pre { margin: 0; }
   display: flex; flex-direction: column; gap: 29px; padding: 25px 16px 16px;
   background: var(--nav); color: var(--nav-text); overflow-y: auto;
 }
-.brand { display: flex; align-items: center; gap: 11px; margin: 0 4px; color: var(--nav-text); text-decoration: none; }
-.brand-mark {
-  flex: 0 0 35px; display: grid; place-items: center; height: 35px; border-radius: 10px;
-  color: #fff; background: #745ce2; box-shadow: inset 0 0 0 1px #ffffff38;
-  font-size: 18px; font-weight: 750;
+.brand {
+  display: grid; grid-template-columns: 33% 61%; justify-content: space-between;
+  align-items: center; max-width: 194px; color: #fff; text-decoration: none;
 }
-.brand-text { display: grid; gap: 1px; font-size: 13px; font-weight: 720; line-height: 1.2; letter-spacing: -.01em; }
-.brand-text small { font-size: 11px; color: var(--nav-muted); font-weight: 450; }
+.brand-mark, .brand-wordmark { display: block; width: 100%; height: auto; }
+.brand-wordmark { font-family: Arial, sans-serif; font-weight: 700; letter-spacing: 1px; }
 .sidebar-nav { display: grid; gap: 3px; }
 .nav-group-label { margin: 8px 0 2px 11px; color: var(--nav-muted); font-size: 10px; font-weight: 690; letter-spacing: .075em; }
 .nav-group-label:first-child { margin-top: 0; }
@@ -93,6 +91,7 @@ pre { margin: 0; }
 .topbar-leading { min-width: 0; }
 .breadcrumbs { display: flex; flex-wrap: wrap; gap: 7px; color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
 .breadcrumbs a { text-decoration: none; }
+.breadcrumbs .brand-mark { display: none; }
 .breadcrumb-current { color: var(--ink); font-weight: 600; }
 .breadcrumb-separator { color: #788096; }
 .topbar .mobile-menu { display: none; }
@@ -370,7 +369,11 @@ textarea { resize: vertical; }
   .app-shell { display: block; }
   .sidebar { display: none; position: static; min-height: auto; max-height: none; gap: 10px; padding: 10px 12px; }
   .sidebar-open .sidebar { display: flex; }
-  .brand { margin: 0; }
+  .brand { width: 170px; }
+  .breadcrumbs { align-items: center; flex-wrap: nowrap; }
+  .breadcrumbs a span { display: none; }
+  .breadcrumbs .brand-mark { display: block; width: 34px; }
+  .sidebar-open .breadcrumbs a, .sidebar-open .breadcrumb-separator { display: none; }
   .sidebar-nav { display: flex; flex-wrap: wrap; gap: 2px; }
   .nav-group-label { display: none; }
   .nav-link { min-height: 36px; gap: 4px; padding: 5px 8px; font-size: 12px; }

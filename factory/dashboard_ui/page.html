@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
   <title>Workbench · Shadow Review</title>
+  <link rel="icon" type="image/png" sizes="48x48" href="/favicon.png">
   <link rel="stylesheet" href="/styles.css">
   <script type="module" src="/app.js"></script>
 </head>
@@ -12,9 +13,24 @@
   <a class="skip-link" href="#main-view">Aller au contenu</a>
   <div class="app-shell" id="app-shell">
     <aside class="sidebar" id="sidebar" aria-label="Espace de travail">
-      <a class="brand" href="#/" aria-label="Workbench, vue d’ensemble">
-        <span class="brand-mark" aria-hidden="true">⌘</span>
-        <span class="brand-text"><strong>Workbench</strong><small>Shadow Review</small></span>
+      <a class="brand" href="#/" aria-label="Agent Engineering Workbench, vue d’ensemble">
+        <img class="brand-mark" src="/aew.webp" width="64" height="64" alt="">
+        <svg class="brand-wordmark" viewBox="0 0 342 146" fill="currentColor" aria-hidden="true">
+          <defs>
+            <linearGradient id="aew-blue" x2="0" y2="1">
+              <stop stop-color="#4efaff"/>
+              <stop offset="1" stop-color="#259fff"/>
+            </linearGradient>
+          </defs>
+          <path d="M0 66 48 0h21l47 66H89l-8-11H36l11-15h23L58 21 26 66Z"/>
+          <path fill="url(#aew-blue)" d="M110 0h73l10 16h-83Zm0 26h74v16h-52v4l3 4h60l10 16h-79l-16-22Z"/>
+          <path d="M194 0h26l19 42 20-42h18l19 42 20-42h26l-34 66h-23l-17-37-17 37h-23Z"/>
+          <text x="1" y="105" font-size="29" textLength="340" lengthAdjust="spacingAndGlyphs">AGENT ENGINEERING</text>
+          <g fill="#57eaff">
+            <path d="M0 132h39v4H0zm303 0h39v4h-39z"/>
+            <text x="51" y="145" font-size="31" letter-spacing="4" textLength="240" lengthAdjust="spacingAndGlyphs">WORKBENCH</text>
+          </g>
+        </svg>
       </a>
       <nav class="sidebar-nav" aria-label="Navigation principale">
         <span class="nav-group-label">ESPACE DE TRAVAIL</span>

@@ -1,6 +1,7 @@
 """Render the dashboard for the live server and for standalone snapshots."""
 
 import json
+from base64 import b64encode
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 from uuid import uuid4
@@ -24,16 +25,23 @@ def _literal(value: object) -> str:
     )
 
 
-def _asset(name: str) -> str:
+def _asset_path(name: str) -> Path:
     asset = _ASSETS / name
     if asset.is_symlink() or not asset.is_file():
         raise ValueError(f"Ressource du dashboard indisponible : {name}")
-    return asset.read_text(encoding="utf-8")
+    return asset
+
+
+def _asset(name: str) -> str:
+    return _asset_path(name).read_text(encoding="utf-8")
 
 
 def render_dashboard(snapshot: dict | None = None) -> str:
     """Render the same assets inline with either a live API or a local snapshot."""
     page = _asset("page.html")
+    for name, mime in (("aew.webp", "image/webp"), ("favicon.png", "image/png")):
+        encoded = b64encode(_asset_path(name).read_bytes()).decode("ascii")
+        page = page.replace(f'"/{name}"', f'"data:{mime};base64,{encoded}"')
     stylesheet = _asset("styles.css")
     local_script = _asset("local.js") if snapshot is not None else ""
     app = _asset("app.js")
