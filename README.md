@@ -1,4 +1,5 @@
-<a name="english"></a>**English** · [Français](#francais)
+<!-- GitHub prefixes anchors with user-content-. Keep the same targets in other Markdown renderers. -->
+<a name="english"></a><strong id="user-content-english">English</strong> · [Français](#user-content-francais)
 
 <div align="center">
   <img src="./assets/branding/logo.png" alt="Agent Engineering Workbench" width="400" />
@@ -238,7 +239,7 @@ See the [dual licensing policy and commercial inquiry process](LICENSE-COMMERCIA
 
 ---
 
-<a name="francais"></a>[English](#english) · **Français**
+<a name="francais"></a>[English](#user-content-english) · <strong id="user-content-francais">Français</strong>
 
 **Comment réduire les fausses alertes sans manquer de vrais défauts ?** Agent Engineering Workbench est un prototype local qui compare deux versions d’une consigne de revue de code. Il rejoue les mêmes cas, confronte les verdicts à des preuves indépendantes et indique si la nouvelle consigne peut remplacer la version stable.
 
